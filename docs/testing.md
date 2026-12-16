@@ -30,14 +30,14 @@ uv run poe test-all      # = nox -s tests
 `@nox.session`, describe one isolated run ("a session"). This project's session is essentially:
 
 ```python
-PYTHON_VERSIONS = ["3.10", "3.11", "3.12", "3.13"]
+PYTHON_VERSIONS = ["3.11", "3.12", "3.13"]
 
 @nox.session(python=PYTHON_VERSIONS)   # -> one session per version
 def tests(session):
     session.run("pytest", ...)
 ```
 
-Passing the list to `python=` expands `tests` into one session per interpreter, so `nox -s tests` spins up a 3.10–3.13
+Passing the list to `python=` expands `tests` into one session per interpreter, so `nox -s tests` spins up a 3.11–3.13
 environment (with **uv** as the backend) and runs the suite in each. `PYTHON_VERSIONS` in `noxfile.py` is the **single
 source of truth** for the matrix — CI runs the same `nox` session rather than re-listing versions.
 

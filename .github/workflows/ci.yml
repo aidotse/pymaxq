@@ -79,8 +79,8 @@ jobs:
         uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
         with:
           enable-cache: true
-      - name: Install Python 3.10-3.13
-        run: uv python install 3.10 3.11 3.12 3.13
+      - name: Install Python 3.11-3.13
+        run: uv python install 3.11 3.12 3.13
       - name: Generate a sample project from HEAD
         # --trust is required because copier.yml's `_tasks` copy shared files post-render;
         # the source must be an absolute path (not ".") or those `_tasks` `cp` commands

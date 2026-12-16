@@ -14,7 +14,7 @@ system), dependency specification looks for example something like this:
 ```toml
 [project]
 ...
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 # Main dependencies
 dependencies = [

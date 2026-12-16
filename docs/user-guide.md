@@ -28,7 +28,7 @@ This is an executive summary of the collection of tools / concepts used in this 
 - Static type checking: [mypy](https://mypy-lang.org/)
 - Unit testing and coverage: [pytest](https://docs.pytest.org/) and
     [coverage](https://coverage.readthedocs.io/en/latest/index.html)
-- Multi-version testing: [nox](https://nox.thea.codes/) across Python 3.10–3.13
+- Multi-version testing: [nox](https://nox.thea.codes/) across Python 3.11–3.13
 - Dependency hygiene: [deptry](https://github.com/fpgmaas/deptry) (unused / missing / misplaced deps)
 - Security: secret scanning with [gitleaks](https://github.com/gitleaks/gitleaks), `uv audit` for dependency
     vulnerabilities, and [zizmor](https://docs.zizmor.sh/) for GitHub Actions (see [Security](security.md))

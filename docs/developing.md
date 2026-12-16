@@ -99,7 +99,7 @@ PyMaxQ uses a unified CI/CD architecture driven by a centralized reusable workfl
     - **`core-pipeline`**: Calls the centralized `reusable-pipeline.yml`. On PRs, it acts as a strict quality gate
         (`poe lint`, `poe test`, and a non-blocking `poe audit`). On merges to main, it acts as the continuous release
         engine: running `cz bump`, deploying MkDocs to GitHub Pages, and cutting the GitHub release.
-    - **`e2e-dogfood`**: Generates a project from HEAD, `uv sync`s it, runs that project's *full* test matrix (3.10–3.13),
+    - **`e2e-dogfood`**: Generates a project from HEAD, `uv sync`s it, runs that project's *full* test matrix (3.11–3.13),
         builds its docs, and runs the entrypoint — the real proof a freshly generated project works end to end across
         versions.
 

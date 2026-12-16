@@ -12,7 +12,7 @@ description = "A 'max quality' Python project Copier template."
 authors = [{name = "Mauricio Muñoz", email = "mauricio.munoz@ai.se"}]
 license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [dependency-groups]
 dev = [
@@ -47,7 +47,7 @@ package = false  # this repo is a Copier template, not an installable package
 [tool.ruff]
 fix = true
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["template"]  # unrendered Jinja — linted in the generated project
 
 [tool.ruff.lint]
