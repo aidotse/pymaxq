@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.4.0 (2026-12-16)
+
+### BREAKING CHANGE
+
+- generated projects (and the template repo itself) now
+require Python 3.11 or newer.
+
+### Feat
+
+- **docs**: show a logo slot (placeholder in generated projects, AI Sweden mark on this site)
+- **docs**: build the template repo's own docs site with Zensical
+- **docs**: build generated-project docs with Zensical
+- require Python >= 3.11
+
 ## v0.3.1 (2026-07-09)
 
 ### Fix
