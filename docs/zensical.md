@@ -14,10 +14,10 @@ uv run zensical serve
 
 The theme is Zensical's `modern` variant, restyled in a single stylesheet, `docs/stylesheets/site.css`. Every colour and
 font is a CSS custom property in one token block at the top of that file, so re-branding a project means editing only
-that block. Fonts (Instrument Sans and Commit Mono, both OFL) are self-hosted from `docs/fonts/`, and the site adds no
-JavaScript of its own: MathJax loads only on pages that contain math, and Mermaid only on pages with a diagram. Small
-Jinja overrides live in `overrides/theme/` (font preload, home page, math) and `overrides/mkdocstrings/` (parameter
-tables).
+that block, plus replacing the placeholder `docs/assets/logo.svg` (used as both header logo and favicon). Fonts
+(Instrument Sans and Commit Mono, both OFL) are self-hosted from `docs/fonts/`, and the site adds no JavaScript of its
+own: MathJax loads only on pages that contain math, and Mermaid only on pages with a diagram. Small Jinja overrides live
+in `overrides/theme/` (font preload, home page, math) and `overrides/mkdocstrings/` (parameter tables).
 
 ## API reference from docstrings (mkdocstrings)
 

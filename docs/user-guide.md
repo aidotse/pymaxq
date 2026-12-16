@@ -34,7 +34,9 @@ This is an executive summary of the collection of tools / concepts used in this 
     vulnerabilities, and [zizmor](https://docs.zizmor.sh/) for GitHub Actions (see
     [Security](https://aidotse.github.io/pymaxq/security/))
 - Dependency updates: [Renovate](https://docs.renovatebot.com/) (`renovate.json`)
-- Documentation: [Zensical](https://zensical.org) with API docs via [mkdocstrings](https://mkdocstrings.github.io/)
+- Documentation: [Zensical](https://zensical.org) with API docs via [mkdocstrings](https://mkdocstrings.github.io/);
+    re-brand by replacing `docs/assets/logo.svg` (logo + favicon) and the colour/font tokens in
+    `docs/stylesheets/site.css`
 - Gated commits: [pre-commit](https://pre-commit.com/)
 - Versioning: [Conventional Commits](https://www.conventionalcommits.org/) driven by
     [commitizen](https://commitizen-tools.github.io/commitizen/), applied to
