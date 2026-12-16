@@ -55,7 +55,7 @@ nav = [
   { "Tests" = "exported/pytest.html" },
 ]
 
-extra_css = ["stylesheets/site.css"]
+extra_css = ["stylesheets/site.css", "assets/pymaxq.css"]
 
 # --- API reference (mkdocstrings, natively supported by Zensical) ---------------------
 # One API page per module, added to the "API reference" section above.
@@ -81,8 +81,9 @@ generator = false  # drop the "Made with Zensical" footer line
 
 # --- Theme ----------------------------------------------------------------------------
 [project.theme]
-logo = "assets/dark_blue.svg"
 variant = "modern"
+logo = "assets/dark_blue.svg"
+favicon = "assets/dark_blue.svg"
 custom_dir = "template/overrides/theme"  # main.html: font preload, home-page wrapper, MathJax only on pages with math
 font = false              # fonts are self-hosted in docs/fonts (see site.css)
 features = [

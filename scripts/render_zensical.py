@@ -22,8 +22,11 @@ REPLACEMENTS = {
     # The root site dogfoods the template's theme + mkdocstrings overrides in place (no copies to drift).
     r'^custom_dir = "overrides/': 'custom_dir = "template/overrides/',
     r'^custom_templates = "overrides/': 'custom_templates = "template/overrides/',
-    # AI Sweden logo (docs/assets/), placed first in the theme table.
-    r"^\[project\.theme\]$": '[project.theme]\nlogo = "assets/dark_blue.svg"',
+    # AI Sweden logo + favicon (docs/assets/) in place of the template's placeholder mark (whole line, so the
+    # template's "replace with your own mark" comment doesn't carry over).
+    r'^(logo|favicon) = "assets/logo\.svg".*$': r'\1 = "assets/dark_blue.svg"',
+    # Root-only CSS (docs/assets/pymaxq.css) layered after the shipped stylesheet.
+    r'^extra_css = \["stylesheets/site\.css"\]': 'extra_css = ["stylesheets/site.css", "assets/pymaxq.css"]',
 }
 
 # PyMaxQ's navigation, spliced in over the template's. With `navigation.tabs`, each top-level entry is a tab

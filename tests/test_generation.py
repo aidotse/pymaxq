@@ -290,6 +290,9 @@ def test_api_reference_wired_into_nav(tmp_path: Path) -> None:
     assert "reference.md" in docs_cfg
     # api-autonav documents the *import* package (underscored), not the project slug.
     assert 'modules = ["my_cool_project"]' in docs_cfg
+    # Placeholder logo/favicon ships so projects have a slot to drop their own mark into.
+    assert (out / "docs" / "assets" / "logo.svg").is_file()
+    assert 'logo = "assets/logo.svg"' in docs_cfg
 
 
 def test_docs_not_branded_with_template_owner(tmp_path: Path) -> None:

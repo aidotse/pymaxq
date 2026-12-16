@@ -163,7 +163,8 @@ body, .md-container { background-color: var(--pane); }
 .md-content { background-color: var(--paper); }
 .md-header { background-color: var(--pane); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .md-header--shadow, .md-header--lifted { box-shadow: none; }
-.md-header__button.md-logo { display: none; }
+.md-header__button.md-logo { margin: 0 0 0 8px; padding: 8px 0; }
+.md-header__button.md-logo :is(img, svg) { height: 24px; width: auto; }
 .md-header__inner { padding-left: 8px; padding-right: 8px; }
 .md-header__title { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin-left: 8px; }
 .md-header__button { color: var(--muted); }

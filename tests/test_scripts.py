@@ -64,7 +64,9 @@ def test_render_zensical_substitutes_pymaxq_identity() -> None:
     assert project["site_name"] == "PyMaxQ"
     assert project["site_author"] == "AI Sweden"
     assert project["repo_url"] == "https://github.com/aidotse/pymaxq"
-    assert project["theme"]["logo"] == "assets/dark_blue.svg"
+    # AI Sweden logo/favicon replace the template's placeholder, plus a root-only stylesheet.
+    assert project["theme"]["logo"] == project["theme"]["favicon"] == "assets/dark_blue.svg"
+    assert project["extra_css"] == ["stylesheets/site.css", "assets/pymaxq.css"]
     # The AI Sweden social links are re-added (the template omits them).
     links = [s["link"] for s in project["extra"]["social"]]
     assert "https://www.linkedin.com/company/aisweden" in links
