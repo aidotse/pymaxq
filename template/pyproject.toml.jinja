@@ -42,8 +42,8 @@ dev = [
     "nox>=2024.4.15",
     "deptry>=0.20.0",
     "commitizen>=3.29.0",
-    "mkdocs-material>=9.5.42",
-    "mkdocstrings[python]>=0.26.0",
+    "zensical>=0.1.6",
+    "mkdocstrings-python>=2.0.11",
     "genbadge[coverage,tests]>=1.1.1",
 ]
 
@@ -252,11 +252,11 @@ help = "Print the current version (from the latest git tag) via commitizen."
 shell = """
   cp README.md docs/index.md
   cp LICENSE.md docs/
-  mkdocs build ${verbose:+ -v}
+  zensical build --clean ${strict:+ --strict}
 """
-help = "Build docs (make sure to first run the `test` task)."
+help = "Build docs with Zensical (make sure to first run the `test` task)."
 args = [
-  { name = "verbose", type = "boolean", help = "True for verbose output" },
+  { name = "strict", type = "boolean", help = "Abort the build on warnings" },
 ]
 
 

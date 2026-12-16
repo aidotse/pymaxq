@@ -73,6 +73,10 @@ def test_no_unrendered_jinja(tmp_path: Path) -> None:
     """
     out = _generate(tmp_path, {**HYPHEN, "ci_platform": "both"})
     for path in _all_text_files(out):
+        # Docs overrides (Zensical theme + mkdocstrings templates) are Jinja rendered by the docs
+        # builder at build time; Copier emits them verbatim (mkdocstrings' own names end in .jinja).
+        if path.relative_to(out).parts[0] == "overrides":
+            continue
         assert not path.name.endswith(".jinja"), f"unrendered template file: {path}"
         # copier.md documents Copier's template syntax, so it intentionally contains
         # literal `{{ ... }}` examples (it's a plain .md, copied verbatim).
@@ -117,10 +121,13 @@ def test_pages_urls_use_project_name_not_package_name(tmp_path: Path) -> None:
     Pinned to gitlab so the host assertion is stable across default changes (per-platform
     host coverage lives in test_repo_and_docs_urls_match_platform)."""
     out = _generate(tmp_path, {**HYPHEN, "ci_platform": "gitlab"})
-    for rel in ("mkdocs.yaml", "README.md"):
+    for rel in ("zensical.toml", "README.md"):
         text = (out / rel).read_text()
         assert "acme/my-cool-project" in text, f"{rel} should use the slug in URLs"
-        assert "my_cool_project" not in text, f"{rel} leaked the package name into a URL"
+        # Only URLs are checked: zensical.toml legitimately names the import package
+        # (api-autonav `modules = ["my_cool_project"]`).
+        leaked = [u for u in re.findall(r"https?://[^\s\"')\]]+", text) if "my_cool_project" in u]
+        assert not leaked, f"{rel} leaked the package name into URLs: {leaked}"
 
     pyproject = (out / "pyproject.toml").read_text()
     assert "gitlab.com/acme/my-cool-project" in pyproject
@@ -279,17 +286,20 @@ def test_api_reference_wired_into_nav(tmp_path: Path) -> None:
     (it previously shipped as an orphan page unreachable from navigation)."""
     out = _generate(tmp_path, HYPHEN)
     assert (out / "docs" / "reference.md").is_file()
-    assert "reference.md" in (out / "mkdocs.yaml").read_text()
+    docs_cfg = (out / "zensical.toml").read_text()
+    assert "reference.md" in docs_cfg
+    # api-autonav documents the *import* package (underscored), not the project slug.
+    assert 'modules = ["my_cool_project"]' in docs_cfg
 
 
 def test_docs_not_branded_with_template_owner(tmp_path: Path) -> None:
     """Generated projects must not inherit the template owner's (AI Sweden) branding:
     the copyright names the author and the AI Sweden socials/handles are absent."""
     out = _generate(tmp_path, HYPHEN)
-    mkdocs = (out / "mkdocs.yaml").read_text()
-    assert "Copyright © 2026 Ada Lovelace" in mkdocs
+    docs_cfg = (out / "zensical.toml").read_text()
+    assert "Copyright © 2026 Ada Lovelace" in docs_cfg
     for leaked in ("AI Sweden", "aidotse", "aisweden"):
-        assert leaked not in mkdocs, f"template owner branding leaked into mkdocs.yaml: {leaked}"
+        assert leaked not in docs_cfg, f"template owner branding leaked into zensical.toml: {leaked}"
 
 
 def test_pymaxq_roundtrip_smoke(tmp_path: Path) -> None:
@@ -318,7 +328,7 @@ def test_repo_and_docs_urls_match_platform(
     lines so unrelated mentions (social links, commented examples) aren't flagged."""
     out = _generate(tmp_path, {**HYPHEN, "ci_platform": platform})
     pyproject = (out / "pyproject.toml").read_text()
-    mkdocs = (out / "mkdocs.yaml").read_text()
+    docs_cfg = (out / "zensical.toml").read_text()
 
     def line_with(text: str, key: str) -> str:
         return next(ln for ln in text.splitlines() if key in ln)
@@ -326,8 +336,8 @@ def test_repo_and_docs_urls_match_platform(
     url_lines = {
         "Homepage": line_with(pyproject, "Homepage ="),
         "Documentation": line_with(pyproject, "Documentation ="),
-        "site_url": line_with(mkdocs, "site_url:"),
-        "repo_url": line_with(mkdocs, "repo_url:"),
+        "site_url": line_with(docs_cfg, "site_url ="),
+        "repo_url": line_with(docs_cfg, "repo_url ="),
     }
     assert repo_host in url_lines["Homepage"] and repo_host in url_lines["repo_url"]
     assert docs_host in url_lines["Documentation"] and docs_host in url_lines["site_url"]
@@ -340,19 +350,19 @@ def test_gitlab_self_hosted_host_flows_into_urls(tmp_path: Path) -> None:
     (gitlab.<x> -> pages.<x>) instead of the gitlab.com <group>.gitlab.io scheme."""
     out = _generate(tmp_path, {**HYPHEN, "ci_platform": "gitlab", "gitlab_host": "gitlab.example.com"})
     pyproject = (out / "pyproject.toml").read_text()
-    mkdocs = (out / "mkdocs.yaml").read_text()
+    docs_cfg = (out / "zensical.toml").read_text()
     assert "gitlab.example.com/acme/my-cool-project" in pyproject
-    assert "pages.example.com/acme/my-cool-project" in mkdocs
-    assert "gitlab.io" not in mkdocs, "self-hosted host must not fall back to the gitlab.com Pages scheme"
+    assert "pages.example.com/acme/my-cool-project" in docs_cfg
+    assert "gitlab.io" not in docs_cfg, "self-hosted host must not fall back to the gitlab.com Pages scheme"
     assert "mgmt.ai.se" not in pyproject, "no hardcoded org host should remain"
 
 
 def test_docs_nav_includes_test_and_coverage_reports(tmp_path: Path) -> None:
     """The generated site links the exported pytest + coverage HTML reports in its nav."""
     out = _generate(tmp_path, HYPHEN)
-    mkdocs = (out / "mkdocs.yaml").read_text()
-    assert "exported/pytest.html" in mkdocs
-    assert "exported/coverage/index.html" in mkdocs
+    docs_cfg = (out / "zensical.toml").read_text()
+    assert "exported/pytest.html" in docs_cfg
+    assert "exported/coverage/index.html" in docs_cfg
 
 
 @pytest.mark.parametrize(
