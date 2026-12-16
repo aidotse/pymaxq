@@ -60,6 +60,5 @@ correct (package renamed, no unrendered Jinja, the right CI files present). Afte
 `uv run poe test`.
 
 The template **dogfoods its own toolchain**: PyMaxQ is developed with the same uv + poe + pre-commit + commitizen setup
-it ships, its documentation site is built with this same Material for MkDocs stack, and its CI generates a throwaway
-project on every push to prove the template still generates, tests, and builds end-to-end — so a broken template can't
-ship green.
+it ships, its documentation site is built with this same Zensical stack, and its CI generates a throwaway project on
+every push to prove the template still generates, tests, and builds end-to-end — so a broken template can't ship green.

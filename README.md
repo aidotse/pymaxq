@@ -58,17 +58,17 @@ A project wired for quality from the first commit:
 - **[hydra](https://hydra.cc/)** for flexible experiment configuration
 - **[poethepoet](https://github.com/nat-n/poethepoet)**, a task runner for running custom tasks specified in your
     `pyproject.toml`
-- **[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)** for modern docs, plugin generates API
-    documentation directly from your source code's Google-style docstrings
+- **[Zensical](https://zensical.org)** for fast, modern docs, with API documentation generated directly from your source
+    code's Google-style docstrings
 - Security baked in: **[gitleaks](https://github.com/gitleaks/gitleaks)**, **[zizmor](https://docs.zizmor.sh/)**,
     `uv audit`, ruff's bandit rules, SHA-pinned actions
 - Automatic versioning from [Conventional Commits](https://www.conventionalcommits.org/),
     (**[commitizen](https://commitizen-tools.github.io/commitizen/)**) + changelog, and automated code releases based on
     tags.
-- Automatic **[Docker]**(https://www.docker.com/) image build and deployment
+- Automatic **[Docker](https://www.docker.com/)** image build and deployment
 - GitHub-first, platform-agnostic CI/CD (GitHub Actions and/or GitLab CI)
 
-> PyMaxQ is built with the same toolchain it ships — for example, this documentation is produced by the very `mkdocs`
+> PyMaxQ is built with the same toolchain it ships — for example, this documentation is produced by the very Zensical
 > setup it gives you. This template's CI generates and validates a throwaway project from the template on every push.
 
 ## License

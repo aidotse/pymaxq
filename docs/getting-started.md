@@ -34,7 +34,7 @@ as a mirror.
 > **Match the remote path.** `repo_url`/`docs_url` default to `<host>/<group>/<project_name>`, so they only resolve
 > correctly when your **remote repository's path** is `group/project_name`. If you create the remote under a different
 > name, either rename its path to match or override `repo_url`/`docs_url` at these prompts — otherwise every generated
-> URL (badges, links, `pyproject` metadata, mkdocs) silently points at another project.
+> URL (badges, links, `pyproject` metadata, `zensical.toml`) silently points at another project.
 
 ## Set it up
 
