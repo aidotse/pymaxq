@@ -12,7 +12,7 @@ description = "A 'max quality' Python project Copier template."
 authors = [{name = "Mauricio Muñoz", email = "mauricio.munoz@ai.se"}]
 license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [dependency-groups]
 dev = [
@@ -25,8 +25,8 @@ dev = [
     "poethepoet>=0.29.0",
     "pre-commit>=4.0.1",
     "commitizen>=3.29.0",
-    "mkdocs-material>=9.5.42",
-    "mkdocstrings[python]>=0.26.0",
+    "zensical>=0.1.6",
+    "mkdocstrings-python>=2.0.11",
     "genbadge[tests]>=1.1.1",
     "deptry>=0.20.0",
     "nox>=2024.4.15",
@@ -47,7 +47,7 @@ package = false  # this repo is a Copier template, not an installable package
 [tool.ruff]
 fix = true
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["template"]  # unrendered Jinja — linted in the generated project
 
 [tool.ruff.lint]
@@ -168,28 +168,32 @@ help = "Bump version, push to remote, and write CI state to the specified file"
 
 [tool.poe.tasks.sync]
 shell = """
-uv run python scripts/render_mkdocs.py
+uv run python scripts/render_zensical.py
 uv run python scripts/render_precommit.py
 uv run python scripts/render_gitignore.py
 """
 help = "Sync root configurations from the template source of truth"
 
+# The root site dogfoods the template's look: its stylesheet + fonts are copied in from template/docs/
+# (gitignored, never edited here); theme/mkdocstrings overrides are referenced in place by zensical.toml.
 [tool.poe.tasks.docs-prep]
 shell = """
 cp README.md docs/index.md
 cp LICENSE docs/license.md
+rm -rf docs/stylesheets docs/fonts
+cp -r template/docs/stylesheets template/docs/fonts docs/
 """
 deps = ["sync"]
-help = "Prepare canonical files for MkDocs"
+help = "Prepare canonical files for the Zensical build"
 
 [tool.poe.tasks.docs]
-cmd = "mkdocs build --strict"
+cmd = "zensical build --clean --strict"
 deps = ["docs-prep"] # need the output of `test` to include test report in docs, but not marked here -> enforced in CI
 help = "Build the documentation strictly"
 
-# Local development, for previewing the docs. `mkdocs serve` includes a command to build the docs
+# Local development: preview the docs with live reload.
 [tool.poe.tasks.docs-serve]
-cmd = "mkdocs serve"
+cmd = "zensical serve"
 deps = ["docs-prep"] # need the output of `test` to include test report in docs, but not marked here -> enforced in CI
 help = "Serve the documentation locally"
 

@@ -3,7 +3,7 @@
 [![CI](https://github.com/aidotse/pymaxq/actions/workflows/ci.yml/badge.svg)](https://github.com/aidotse/pymaxq/actions/workflows/ci.yml)
 [![Tests](https://aidotse.github.io/pymaxq/exported/tests.svg)](https://aidotse.github.io/pymaxq/exported/pytest.html)
 [![Docs](https://img.shields.io/badge/docs-pymaxq-blue)](https://aidotse.github.io/pymaxq/)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/downloads/)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://docs.astral.sh/ruff/)
 
@@ -52,23 +52,23 @@ A project wired for quality from the first commit:
 - **[ruff](https://docs.astral.sh/ruff/)** lint+format
 - **[mypy](https://mypy-lang.org/)** types
 - **[pytest](https://docs.pytest.org/)** + coverage, live-wired to the docs via CI
-- **[nox](https://nox.thea.codes/)** across Python 3.10–3.13
+- **[nox](https://nox.thea.codes/)** across Python 3.11–3.13
 - **[deptry](https://github.com/fpgmaas/deptry)** for dependency hygiene
 - **[renovate](https://docs.renovatebot.com/)** for automatic dependency updates
 - **[hydra](https://hydra.cc/)** for flexible experiment configuration
 - **[poethepoet](https://github.com/nat-n/poethepoet)**, a task runner for running custom tasks specified in your
     `pyproject.toml`
-- **[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)** for modern docs, plugin generates API
-    documentation directly from your source code's Google-style docstrings
+- **[Zensical](https://zensical.org)** for fast, modern docs, with API documentation generated directly from your source
+    code's Google-style docstrings
 - Security baked in: **[gitleaks](https://github.com/gitleaks/gitleaks)**, **[zizmor](https://docs.zizmor.sh/)**,
     `uv audit`, ruff's bandit rules, SHA-pinned actions
 - Automatic versioning from [Conventional Commits](https://www.conventionalcommits.org/),
     (**[commitizen](https://commitizen-tools.github.io/commitizen/)**) + changelog, and automated code releases based on
     tags.
-- Automatic **[Docker]**(https://www.docker.com/) image build and deployment
+- Automatic **[Docker](https://www.docker.com/)** image build and deployment
 - GitHub-first, platform-agnostic CI/CD (GitHub Actions and/or GitLab CI)
 
-> PyMaxQ is built with the same toolchain it ships — for example, this documentation is produced by the very `mkdocs`
+> PyMaxQ is built with the same toolchain it ships — for example, this documentation is produced by the very Zensical
 > setup it gives you. This template's CI generates and validates a throwaway project from the template on every push.
 
 ## License

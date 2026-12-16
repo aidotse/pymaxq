@@ -312,7 +312,7 @@ build-docs:
     - git fetch origin --tags
     - git checkout "v$version"
     - uv sync --frozen
-    - uv run poe docs --verbose
+    - uv run poe docs
   artifacts:
     paths:
       - public

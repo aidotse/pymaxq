@@ -21,7 +21,7 @@ From a single `copier copy`, you have a project that can:
     [`uv audit`](https://docs.astral.sh/uv/));
 - scan for leaked secrets and statically audit its CI workflows ([gitleaks + zizmor](security.md));
 - version itself automatically from commit messages, with a generated changelog ([commitizen](versioning.md));
-- build, publish, document, and release through CI on GitLab or GitHub ([CI/CD](ci.md), [Documentation](mkdocs.md));
+- build, publish, document, and release through CI on GitLab or GitHub ([CI/CD](ci.md), [Documentation](zensical.md));
 - keep its dependencies current automatically ([Renovate](https://docs.renovatebot.com/));
 - and pull in future improvements to the template it came from ([`copier update`](copier.md)).
 
@@ -65,20 +65,20 @@ from it on day one.
 The choices reflect the current (2024–2026) Python tooling consensus, deliberately consolidating many older,
 single-purpose tools into a few fast, well-maintained ones:
 
-| Concern                              | Choice                                 | Replaces / why it's the modern default                                                                          |
-| ------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Deps · env · build · publish · audit | **uv**                                 | pip + virtualenv + pip-tools + twine + pip-audit; Rust-fast, one lockfile, one tool                             |
-| Lint + format                        | **ruff**                               | black + isort + flake8 + pyupgrade + pydocstyle; one fast tool, one config                                      |
-| Git hooks / local gate               | **pre-commit**                         | ad-hoc git hooks; runs ruff, gitleaks, zizmor, commit-msg validation, and file hygiene before code is committed |
-| Task running                         | **poethepoet**                         | Make / ad-hoc shell scripts; tasks live in `pyproject.toml`, runnable locally and in CI                         |
-| Versioning                           | **commitizen** + Conventional Commits  | manual bumps / hand-rolled scripts; deterministic semver straight from history                                  |
-| Multi-version testing                | **nox**                                | tox; sessions configured in Python, backed by uv                                                                |
-| Dep hygiene · vuln scan              | **deptry** + `uv audit`                | manual review; automated in the quality gate                                                                    |
-| Secrets · workflow security          | **gitleaks** + **zizmor**              | secret scanning beyond private keys; static security analysis of GitHub Actions                                 |
-| Supply chain                         | **SHA-pinned actions** + Renovate      | pin every action to a commit SHA (not a movable tag); Renovate keeps the pins current                           |
-| Documentation                        | **Material for MkDocs** + mkdocstrings | Sphinx; Markdown, API docs from docstrings                                                                      |
-| Scaffolding                          | **Copier**                             | cookiecutter / hand-rolled scripts; supports *updates*, not just one-shot generation                            |
-| Dependency updates                   | **Renovate**                           | Dependabot; works on GitLab **and** GitHub                                                                      |
+| Concern                              | Choice                                | Replaces / why it's the modern default                                                                          |
+| ------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Deps · env · build · publish · audit | **uv**                                | pip + virtualenv + pip-tools + twine + pip-audit; Rust-fast, one lockfile, one tool                             |
+| Lint + format                        | **ruff**                              | black + isort + flake8 + pyupgrade + pydocstyle; one fast tool, one config                                      |
+| Git hooks / local gate               | **pre-commit**                        | ad-hoc git hooks; runs ruff, gitleaks, zizmor, commit-msg validation, and file hygiene before code is committed |
+| Task running                         | **poethepoet**                        | Make / ad-hoc shell scripts; tasks live in `pyproject.toml`, runnable locally and in CI                         |
+| Versioning                           | **commitizen** + Conventional Commits | manual bumps / hand-rolled scripts; deterministic semver straight from history                                  |
+| Multi-version testing                | **nox**                               | tox; sessions configured in Python, backed by uv                                                                |
+| Dep hygiene · vuln scan              | **deptry** + `uv audit`               | manual review; automated in the quality gate                                                                    |
+| Secrets · workflow security          | **gitleaks** + **zizmor**             | secret scanning beyond private keys; static security analysis of GitHub Actions                                 |
+| Supply chain                         | **SHA-pinned actions** + Renovate     | pin every action to a commit SHA (not a movable tag); Renovate keeps the pins current                           |
+| Documentation                        | **Zensical** + mkdocstrings           | Sphinx; Markdown, API docs from docstrings                                                                      |
+| Scaffolding                          | **Copier**                            | cookiecutter / hand-rolled scripts; supports *updates*, not just one-shot generation                            |
+| Dependency updates                   | **Renovate**                          | Dependabot; works on GitLab **and** GitHub                                                                      |
 
 None of this is locked in: each tool is configured in `pyproject.toml` (or its own small config file) and links to its
 own upstream docs, so you can tune, swap, or remove any piece as your project's needs evolve.

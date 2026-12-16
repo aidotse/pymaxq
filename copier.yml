@@ -136,7 +136,7 @@ gitlab_host:
 # These DEFAULT to `<host>/<group>/<project_name>` (and the matching Pages host), but are
 # prompted (and stored in .copier-answers.yml) so you can override them when your REMOTE
 # repository path differs from your project name. If they don't match the actual remote,
-# every generated URL -- badges, repo/docs links, pyproject metadata, mkdocs -- silently
+# every generated URL -- badges, repo/docs links, pyproject metadata, zensical.toml -- silently
 # points at the wrong project. Just press Enter to accept the default when they match.
 #
 # `group` is the GitHub owner/org OR the GitLab group. GitHub is the primary host: for 'both'

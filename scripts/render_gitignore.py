@@ -12,9 +12,10 @@ HEADER = """\
 # PyMaxQ's own dev-only exclusions, layered on top of the shipped template .gitignore.
 PYMAXQ_SPECIFICS = """
 .dogfood-site/
-mkdocs.yaml
 docs/index.md
 docs/license.md
+docs/stylesheets/
+docs/fonts/
 """
 
 

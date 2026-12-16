@@ -1,0 +1,3 @@
+/* PyMaxQ's own docs site only (not shipped): appended after the template's site.css by
+   scripts/render_zensical.py. The AI Sweden mark is near-black, so lighten it on dark headers. */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img { filter: invert(1) brightness(.9); }

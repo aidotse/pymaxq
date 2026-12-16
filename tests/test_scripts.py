@@ -6,14 +6,16 @@ scripts regenerate). It cannot catch a *wrong* transform: bad logic regenerates 
 wrong-but-stable file and stays green. These tests pin the transform behavior itself,
 feeding the real committed template files through the pure render functions."""
 
+import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from scripts.bump import release_decision, resolve_push_refspec
 from scripts.render_gitignore import render_gitignore
-from scripts.render_mkdocs import render_mkdocs
 from scripts.render_precommit import render_precommit
+from scripts.render_zensical import render_zensical
 
 TEMPLATE = Path("template")
 
@@ -45,51 +47,79 @@ def test_render_precommit_adds_root_scaffolding() -> None:
     assert _one_trailing_newline(out)
 
 
-# --- render_mkdocs ----------------------------------------------------------
+# --- render_zensical --------------------------------------------------------
 
 
-def test_render_mkdocs_substitutes_pymaxq_identity() -> None:
+def _render_root_config() -> dict[str, Any]:
+    """Render the real template config and parse it: proves the output is valid TOML."""
+    return tomllib.loads(render_zensical((TEMPLATE / "zensical.toml.jinja").read_text()))
+
+
+def test_render_zensical_substitutes_pymaxq_identity() -> None:
     """PyMaxQ's own site keeps the AI Sweden identity that the template parametrizes/omits —
     the inverse of the generated-project test_docs_not_branded_with_template_owner."""
-    out = render_mkdocs((TEMPLATE / "mkdocs.yaml.jinja").read_text())
+    text = render_zensical((TEMPLATE / "zensical.toml.jinja").read_text())
+    project = tomllib.loads(text)["project"]
 
-    assert "site_name: PyMaxQ" in out
-    assert "site_author: AI Sweden" in out
-    assert "repo_url: https://github.com/aidotse/pymaxq" in out
-    # The AI Sweden social footer is re-added (template omits `extra.social`).
-    assert "https://www.linkedin.com/company/aisweden" in out
-    assert "{{" not in out and "{%" not in out
-    assert _one_trailing_newline(out)
+    assert project["site_name"] == "PyMaxQ"
+    assert project["site_author"] == "AI Sweden"
+    assert project["repo_url"] == "https://github.com/aidotse/pymaxq"
+    # AI Sweden logo/favicon replace the template's placeholder, plus a root-only stylesheet.
+    assert project["theme"]["logo"] == project["theme"]["favicon"] == "assets/dark_blue.svg"
+    assert project["extra_css"] == ["stylesheets/site.css", "assets/pymaxq.css"]
+    # The AI Sweden social links are re-added (the template omits them).
+    links = [s["link"] for s in project["extra"]["social"]]
+    assert "https://www.linkedin.com/company/aisweden" in links
+    assert "{{" not in text and "{%" not in text
+    assert "WARNING: AUTO-GENERATED FILE" in text
+    assert _one_trailing_newline(text)
 
 
-def test_render_mkdocs_nav_splice_actually_happens() -> None:
-    """Regression guard for the fragile `^nav:.*?(?=\\n^[a-z_]+:)` splice, which silently
-    no-ops if `nav:` is no longer followed by a top-level key. Assert PyMaxQ's nav replaced
-    the template's: PyMaxQ-only entries appear and template-only nav targets are gone."""
-    out = render_mkdocs((TEMPLATE / "mkdocs.yaml.jinja").read_text())
+def test_render_zensical_dogfoods_template_overrides() -> None:
+    """The root site uses the template's theme + mkdocstrings overrides in place, and drops
+    api-autonav (the template repo has no package of its own to document)."""
+    project = _render_root_config()["project"]
+
+    assert project["theme"]["custom_dir"] == "template/overrides/theme"
+    assert project["plugins"]["mkdocstrings"]["custom_templates"] == "template/overrides/mkdocstrings"
+    assert "api-autonav" not in project["plugins"]
+    # The tables after the removed one survive intact.
+    assert project["extra"]["generator"] is False
+    assert project["markdown_extensions"]["toc"]["permalink"] is True
+
+
+def test_render_zensical_nav_splice_actually_happens() -> None:
+    """Regression guard for the `^nav = [ ... ^]` splice, which silently no-ops if the template's
+    nav array stops closing with a column-0 `]`. Assert PyMaxQ's nav replaced the template's."""
+    pages: dict[str, str] = {}
+    for tab in _render_root_config()["project"]["nav"]:
+        for label, value in tab.items():
+            if isinstance(value, str):  # a tab that is itself a page, e.g. "Tests"
+                pages[label] = value
+            else:  # a tab grouping pages: [{title: target}, ...]
+                for entry in value:
+                    pages.update(entry)
 
     # PyMaxQ-only nav entries are present...
-    assert "Design & Philosophy: design.md" in out
-    assert "Developing the template: developing.md" in out
+    assert pages["Design & philosophy"] == "design.md"
+    assert pages["Developing the template"] == "developing.md"
     # ...and the template's placeholder nav entries were spliced out.
-    assert "API Reference: reference.md" not in out
-    assert "Getting Started: user-guide.md" not in out
+    assert "reference.md" not in pages.values()
+    assert "exported/coverage/index.html" not in pages.values()
     # user-guide.md is intentionally re-surfaced under PyMaxQ's own label (documents a generated
     # project; getting-started.md links here instead of duplicating the exhaustive setup steps).
-    assert "Generated Project Guide: user-guide.md" in out
-    # The following top-level key the splice depends on is preserved.
-    assert "markdown_extensions:" in out
+    assert pages["Generated project guide"] == "user-guide.md"
 
 
-def test_render_mkdocs_nav_splice_noop_is_detectable() -> None:
-    """Document the failure mode directly: with `nav:` as the last top-level block (no key
-    following it) the splice cannot match, so PyMaxQ's nav is NOT injected. This is the
-    scenario the regression test above protects the real template against."""
-    no_following_key = 'site_name: "x"\nnav:\n  - Home: index.md\n'
-    out = render_mkdocs(no_following_key)
+def test_render_zensical_nav_splice_noop_is_detectable() -> None:
+    """Document the failure mode directly: if the nav array's closing `]` is indented, the splice
+    cannot match, so PyMaxQ's nav is NOT injected. This is the scenario the regression test above
+    protects the real template against."""
+    indented_close = 'site_name = "x"\nnav = [\n  { "Home" = "index.md" },\n  ]\n'
+    out = render_zensical(indented_close)
 
-    assert "Design & Philosophy: design.md" not in out  # splice did not fire
-    assert "site_name: PyMaxQ" in out  # non-nav substitutions still work
+    assert "design.md" not in out  # splice did not fire
+    assert 'site_name = "PyMaxQ"' in out  # non-nav substitutions still work
 
 
 # --- render_gitignore -------------------------------------------------------

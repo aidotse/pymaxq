@@ -7,9 +7,10 @@
 
 
 .dogfood-site/
-mkdocs.yaml
 docs/index.md
 docs/license.md
+docs/stylesheets/
+docs/fonts/
 
 # ── uv / virtual environments ──────────────────────────────────────────
 .venv/
@@ -62,7 +63,7 @@ cover/
 *.py,cover
 nosetests.xml
 
-# ── Docs build & generated artifacts (mkdocs / pytest) ─────────────────
+# ── Docs build & generated artifacts (zensical / pytest) ─────────────────
 site/
 public/
 /site
