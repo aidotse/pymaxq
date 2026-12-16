@@ -237,3 +237,25 @@ Configure these under **Settings** for your project:
     badge uses GitLab's native, repo-hosted `.../badges/<branch>/coverage.svg` (fed by the `run-tests` job's `coverage:`
     regex) instead of a Pages-hosted SVG. To surface the Pages-hosted test/coverage reports publicly anyway, enable
     **Settings → Deploy → Pages → make the Pages site public**.
+
+## Updating from the template
+
+Pull in template improvements with `copier update --trust` from a clean working tree. By default it moves to the latest
+released template tag. Review the diff, then run `uv sync` so the lockfile picks up any dependency changes.
+
+### Upgrading to 0.4 (Zensical docs)
+
+Template 0.4 replaces Material for MkDocs, which reaches end of life in 2027, with [Zensical](https://zensical.org).
+`copier update` makes most of the switch for you: it deletes `mkdocs.yaml` and `docs/javascripts/mathjax.js`, adds
+`zensical.toml`, `overrides/` and `docs/{assets,fonts,stylesheets}/`, and updates `pyproject.toml`. Four things need
+your attention:
+
+- **Port your `mkdocs.yaml` customizations by hand.** The update deletes the file without a conflict or warning, and a
+    strict docs build still passes. Any nav entries, plugins or Markdown extensions you added are dropped. Recover them
+    from git with `git show HEAD:mkdocs.yaml` (before committing the update, or with the pre-update commit's hash
+    afterwards) and re-add them to `zensical.toml`.
+- **Python 3.11 is now the minimum.** The docs toolchain (`zensical`, `mkdocstrings`, `mkdocstrings-python`) requires
+    Python 3.11 or newer, and Python 3.10 reached end of life in October 2026. `requires-python`, ruff's
+    `target-version` and the nox matrix move to 3.11–3.13.
+- **Re-lock:** run `uv sync`, then `uv run poe docs --strict` to check that the site builds.
+- **Replace the placeholder logo:** swap in your own `docs/assets/logo.svg`, which also serves as the favicon.
