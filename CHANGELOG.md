@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.5.0 (2026-12-18)
+
+### BREAKING CHANGE
+
+- generated projects no longer ship .claude/statusline.sh,
+the `agent` optional-dependency extra (headroom-ai), or the
+.claude/settings.local.json, .claude/plans/ and .serena/ .gitignore entries.
+
+### Feat
+
+- ship an agent-neutral AGENTS.md instead of Claude-specific tooling
+
 ## v0.4.0 (2026-12-16)
 
 ### BREAKING CHANGE
