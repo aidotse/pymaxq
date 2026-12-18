@@ -5,7 +5,8 @@
 # concept is implemented for GitHub under .github/workflows/.
 #
 # CONCEPT (identical across platforms):
-#   - Merge request        -> quality gate: lint, deps-check, audit, tests, version matrix.
+#   - Merge request        -> quality gate: lint, deps-check, audit, tests, version matrix,
+#                              wheel smoke test, docs build.
 #   - Push to main (merge)  -> `poe bump` (commitizen): if there are release-worthy commits,
 #                              it writes CHANGELOG + tag, and publishing runs as a CONTINUATION
 #                              of the same pipeline (package + image + docs + release).
@@ -14,7 +15,7 @@
 # `[skip ci]` (so it can't re-trigger / re-bump), and `[skip ci]` would also suppress a
 # tag pipeline -- so we never rely on the tag push to start publishing.
 #
-# REQUIRED SETUP (see docs/getting-started.md):
+# REQUIRED SETUP (see "Repository settings" in docs/user-guide.md):
 #   - CI_REPO_ACCESS: project access token with the `api` scope (Maintainer role). The `api`
 #     scope is required (not just write_repository): CI both pushes the version-bump commit + tag
 #     to the protected default branch AND creates the GitLab Release via the Releases API (the
@@ -210,6 +211,32 @@ test-matrix:
   rules: *rules_mr_and_main
   script:
     - uv run poe test-all
+
+# Install the built wheel into a fresh environment and import it: tests run from the source
+# tree, so they never notice a module or data file left out of the wheel.
+check-wheel:
+  extends: .cache_consumer
+  stage: test
+  needs: ["setup"]
+  rules: *rules_mr_and_main
+  script:
+    - uv run poe check-wheel
+
+# Build the docs site on every MR, so a change that breaks it fails before the merge rather
+# than in the release after it (build-docs builds it again from the new tag). The built
+# site is kept as an artifact, to preview it.
+docs-check:
+  extends: .cache_consumer
+  stage: test
+  needs: ["run-tests"]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+  script:
+    - uv run poe docs
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
 
 # ==========================================
 #  VERSION  (push to main only)

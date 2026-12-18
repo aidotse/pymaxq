@@ -58,11 +58,12 @@ git checkout -b feat/initial-setup               # branch off: main is protected
 
 > **Before your first release — one-time setup.** In your host's UI: **(1)** on GitHub, enable Pages (**Settings → Pages
 > → Source: "GitHub Actions"**), or the docs-deploy job fails; and **(2)** give CI a way to push the release commit —
-> and here the platforms differ. On **GitHub**, once you protect the default branch (recommended — the shipped
-> `no-commit-to-branch` hook and PR workflow assume it), add a release-push credential (`RELEASE_TOKEN`, or a
-> `github-actions[bot]` bypass); leave `main` unprotected and the default token pushes the release itself, but then it
-> isn't protected. On **GitLab**, a `CI_REPO_ACCESS` token is required regardless — the pipeline authenticates the push
-> with it, and the default branch is protected out of the box. The full per-platform steps and the *why* are in the
+> and here the platforms differ. On **GitHub**, once you protect the default branch with a ruleset (recommended — the
+> shipped `no-commit-to-branch` hook and PR workflow assume it), give the release push a way past it: a write-access
+> deploy key stored as the `RELEASE_DEPLOY_KEY` secret of a `release` environment (recommended), or a `RELEASE_TOKEN`;
+> leave `main` unprotected and the default token pushes the release itself, but then it isn't protected. On **GitLab**,
+> a `CI_REPO_ACCESS` token is required regardless — the pipeline authenticates the push with it, and the default branch
+> is protected out of the box. The full per-platform steps and the *why* are in the
 > [Generated Project Guide → Repository settings](user-guide.md#repository-settings).
 
 From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — `uv run poe lint`, `uv run poe test`,
@@ -71,10 +72,10 @@ From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — 
 ## Repository settings
 
 After the first push, a handful of one-time settings in your host's UI get you to a green first pipeline and keep `main`
-protected: protecting the default branch, giving CI a release-push credential, enabling GitHub Pages, and (optionally)
-turning on package/Docker publishing. Because the generated project ships these instructions itself, they live in **one
-place** — the [Generated Project Guide → Repository settings](user-guide.md#repository-settings) — rather than being
-duplicated here.
+protected: merge and Actions settings, a ruleset on the default branch with the CI checks it requires, a release-push
+credential, security features, GitHub Pages, and (optionally) package/Docker publishing. Because the generated project
+ships these instructions itself, they live in **one place** — the
+[Generated Project Guide → Repository settings](user-guide.md#repository-settings) — rather than being duplicated here.
 
 ## Stay up to date
 

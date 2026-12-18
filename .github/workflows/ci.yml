@@ -14,6 +14,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Run by hand (Actions > CI/CD > Run workflow) to redeploy the docs without a release, e.g.
+  # after enabling Pages. Runs the quality gate first; never bumps or publishes.
+  workflow_dispatch:
+    inputs:
+      redeploy_docs:
+        description: "Rebuild and redeploy the docs site (default branch only)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -64,6 +72,9 @@ jobs:
     with:
       build_docker: false
       publish_pypi: false
+      # Not a package (`tool.uv package = false`), so there is no wheel to smoke-test.
+      check_wheel: false
+      redeploy_docs: ${{ inputs.redeploy_docs == true }}
 
   # PyMaxQ-specific jobs
   e2e-dogfood:
@@ -109,6 +120,7 @@ jobs:
           echo '::endgroup::'
           uv run poe test 4
           uv run poe export-test-artifacts
+          uv run poe check-wheel
           uv run poe test-all
           uv run poe docs --strict
           uv run python scripts/example.py

@@ -131,6 +131,8 @@ def test_render_gitignore_layers_pymaxq_exclusions() -> None:
     out = render_gitignore(base)
 
     assert ".dogfood-site/" in out  # PyMaxQ-only exclusion
+    assert "CLAUDE.local.md" in out  # agent-local state is ignored at the root only...
+    assert "CLAUDE.local.md" not in base  # ...never in the agent-neutral template
     assert "WARNING: AUTO-GENERATED FILE" in out
     # A representative line from the shipped base is preserved.
     assert "__pycache__/" in out

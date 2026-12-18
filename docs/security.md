@@ -49,5 +49,19 @@ keeps these pins (and their version comments) current, so pinning doesn't mean g
 
 Beyond scanning, the [pre-commit](precommit.md) hooks include `detect-private-key`, `no-commit-to-branch` (stops direct
 commits to protected branches), and `check-added-large-files`. Combined with the CI quality gate and protected-branch
-settings (see [Getting Started](getting-started.md)), this keeps unreviewed or unsafe changes out of your default
-branch.
+settings, this keeps unreviewed or unsafe changes out of your default branch.
+
+## Repository settings (GitHub)
+
+The generated project's guide walks through the settings that complete this posture on the server side
+([Repository settings → If On GitHub...](user-guide.md#if-on-github)):
+
+- a **ruleset** on the default branch: PRs only, the CI checks required, no force-push or deletion, and no bypass except
+    the release **deploy key**, whose private half lives in a `release` environment that only `main` can use;
+- a **read-only default token** for Actions, which can't approve PRs, and GitHub-enforced **SHA pinning** of actions;
+- **approval before outsiders' PRs run CI**, every time rather than only on their first PR;
+- **Dependabot alerts, secret scanning with push protection, and private vulnerability reporting**, which the shipped
+    `SECURITY.md` points reporters to. Dependabot's update PRs stay off, since Renovate opens them.
+
+Generated projects ship a `SECURITY.md` that asks for private reports: through GitHub's private vulnerability reporting,
+or a confidential issue on GitLab.
