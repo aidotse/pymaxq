@@ -36,8 +36,6 @@ known_first_party = ["your_package"]
 extend_exclude = ["noxfile.py"]
 
 [tool.deptry.per_rule_ignores]
-# headroom-ai is an optional `agent` extra, intentionally not imported by the package
-DEP002 = ["headroom-ai"]
 # pytest is imported by the test suite but is correctly a dev dependency
 DEP004 = ["pytest"]
 ```

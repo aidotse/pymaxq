@@ -67,6 +67,8 @@ A project wired for quality from the first commit:
     tags.
 - Automatic **[Docker](https://www.docker.com/)** image build and deployment
 - GitHub-first, platform-agnostic CI/CD (GitHub Actions and/or GitLab CI)
+- An agent-neutral **[AGENTS.md](https://agents.md)**, so whichever coding agent you use knows how to verify its work
+    with the project's `poe` gates (see [Coding agents](https://aidotse.github.io/pymaxq/coding-agents/))
 
 > PyMaxQ is built with the same toolchain it ships — for example, this documentation is produced by the very Zensical
 > setup it gives you. This template's CI generates and validates a throwaway project from the template on every push.

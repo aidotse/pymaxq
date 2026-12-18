@@ -10,7 +10,11 @@ HEADER = """\
 """
 
 # PyMaxQ's own dev-only exclusions, layered on top of the shipped template .gitignore.
+# Coding-agent local state lives here, not in the template: generated projects stay agent-neutral.
 PYMAXQ_SPECIFICS = """
+.claude/settings.local.json
+.claude/plans/
+.serena/
 .dogfood-site/
 docs/index.md
 docs/license.md

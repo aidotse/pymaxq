@@ -66,8 +66,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv sync
 ```
 
-This creates the `.venv` and installs the project (editable) plus the `dev` group. Optional agent/AI tooling lives
-behind an extra: `uv sync --extra agent`. To reset, delete `.venv` and run `uv sync` again.
+This creates the `.venv` and installs the project (editable) plus the `dev` group. To reset, delete `.venv` and run
+`uv sync` again.
 
 ### 3. Test your installation
 
@@ -238,10 +238,65 @@ Configure these under **Settings** for your project:
     regex) instead of a Pages-hosted SVG. To surface the Pages-hosted test/coverage reports publicly anyway, enable
     **Settings → Deploy → Pages → make the Pages site public**.
 
+## Working with coding agents
+
+The project ships an [`AGENTS.md`](https://agents.md): one page that tells a coding agent how to verify its work (the
+`poe` tasks above), the commit and branch rules, and where things live. `AGENTS.md` is an open convention that most
+coding agents read, so the project works with whichever one you choose. Setting up an agent itself is up to you.
+
+Treat `AGENTS.md` as a starting point and adapt it:
+
+- **Update it** when your `poe` tasks, tools or team rules change ("never edit files under `docs/exported/`").
+- **Don't update it** when you add code or tests. Agents find those on their own.
+- **Keep it short.** Agents load it into every session, so prefer rules that would otherwise be missed over things an
+    agent would get right anyway.
+
+How some common agents pick it up:
+
+| Agent                                                                                                                  | Reads `AGENTS.md`                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Codex](https://github.com/openai/codex)                                                                               | Natively, including nested `AGENTS.md` files in subdirectories                           |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | Natively; the nearest `AGENTS.md` in the directory tree wins                             |
+| [Claude Code](https://code.claude.com/docs/en/memory#agents-md)                                                        | Natively when there's no `CLAUDE.md`; if you add one, put `@AGENTS.md` in it             |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md)                              | After configuration: `{"context": {"fileName": "AGENTS.md"}}` in `.gemini/settings.json` |
+| [Aider](https://aider.chat/docs/usage/conventions.html)                                                                | After configuration: `read: AGENTS.md` in `.aider.conf.yml`                              |
+
+Many others (Zed, Jules, Windsurf, opencode, goose, Junie, …) support it too; [agents.md](https://agents.md) keeps a
+list.
+
+!!! tip "Agent-specific instruction files can hide `AGENTS.md`"
+
+    Some agents prefer their own instructions file (`CLAUDE.md`, `GEMINI.md`, …) and ignore `AGENTS.md` when that file
+    exists. If you use one, make it point at `AGENTS.md` (an import line or a symlink) or merge the two, so the shared rules
+    stay in one place.
+
+The most useful habit with any agent: ask it to run `uv run poe lint` and `uv run poe test` and act on the output before
+it calls a change done.
+
 ## Updating from the template
 
 Pull in template improvements with `copier update --trust` from a clean working tree. By default it moves to the latest
 released template tag. Review the diff, then run `uv sync` so the lockfile picks up any dependency changes.
+
+### Upgrading to 0.5 (agent-neutral `AGENTS.md`)
+
+Template 0.5 replaces the agent-specific extras with an agent-neutral [`AGENTS.md`](#working-with-coding-agents).
+`copier update` adds `AGENTS.md`, deletes the `.claude/statusline.sh` status-line script, removes the `agent` extra
+(`headroom-ai`) and its deptry ignore from `pyproject.toml`, and drops the `.claude/` and `.serena/` entries from
+`.gitignore`. Four things need your attention:
+
+- **Point your agent's own instructions file at `AGENTS.md`.** If you already keep project instructions in an
+    agent-specific file (`CLAUDE.md`, `GEMINI.md`, …), that agent may keep reading only that file and ignore the new
+    `AGENTS.md`, without any warning. Merge the two, or make the old file import or link to `AGENTS.md` (see the tip in
+    [Working with coding agents](#working-with-coding-agents)).
+- **Re-wire the status line, if you used it.** The update deletes the script without a warning, so a `statusLine` entry
+    in `.claude/settings.json` that points at it stops working. Remove the entry, or move the script to your user-level
+    agent config.
+- **Restore the `.gitignore` entries you still need.** If you use those tools, add `.claude/settings.local.json`,
+    `.claude/plans/` or `.serena/` back to `.gitignore` (or to your global gitignore) so their local state stays out of
+    git.
+- **Re-lock:** run `uv sync`. If you used Headroom, install it per machine instead:
+    `uv tool install "headroom-ai[proxy,code]"`.
 
 ### Upgrading to 0.4 (Zensical docs)
 

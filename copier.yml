@@ -38,7 +38,6 @@ _tasks:
   - "cp '{{ _copier_conf.src_path }}/renovate.json' 'renovate.json'"
   - "cp '{{ _copier_conf.src_path }}/noxfile.py' 'noxfile.py'"
   - "cp '{{ _copier_conf.src_path }}/docs/user-guide.md' 'docs/user-guide.md'"
-  - "mkdir -p .claude && cp '{{ _copier_conf.src_path }}/.claude/statusline.sh' '.claude/statusline.sh'"
   - "mkdir -p scripts && cp '{{ _copier_conf.src_path }}/scripts/bump.py' 'scripts/bump.py'"
   # Conditionally copy the reusable workflow
   - >-
