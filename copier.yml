@@ -58,9 +58,8 @@ _message_after_copy: |
     uv run pre-commit install    # after the 1st commit: once installed, no-commit-to-branch blocks commits on main
     git checkout -b feat/initial-setup   # branch off: main is protected by no-commit-to-branch
   {% if ci_platform in ['github', 'both'] %}
-  Before your first push (GitHub) -- full steps in docs/user-guide.md ("Repository settings"):
-    - protect the default branch + add a RELEASE_TOKEN secret (or a github-actions[bot] bypass)
-    - enable Pages: Settings > Pages > Source: "GitHub Actions"
+  Right after your first push (GitHub) -- details in docs/user-guide.md ("Repository settings"):
+    uv run poe setup-github      # ruleset, release deploy key, Pages, security (needs `gh`, as a repo admin)
   {% endif %}
   {% if ci_platform in ['gitlab', 'both'] %}
   Before your first push (GitLab) -- full steps in docs/user-guide.md ("Repository settings"):

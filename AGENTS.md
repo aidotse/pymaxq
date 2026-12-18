@@ -63,6 +63,7 @@ uv run poe test            # generation tests (tests/)
 uv run poe sync            # regen root zensical.toml/.pre-commit-config.yaml/.gitignore from template/ (CI-enforced clean)
 uv run poe docs            # build this repo's own docs site
 uv run poe generate        # render a sample from HEAD into .dogfood-site/ to inspect
+uv run poe check-github    # compare this repo's GitHub settings with .github/repo-settings.toml (read-only)
 ```
 
 `poe lint`/`poe test` skip `template/` (unrendered Jinja — validated in generated projects and by `tests/`).
@@ -71,8 +72,10 @@ uv run poe generate        # render a sample from HEAD into .dogfood-site/ to in
 
 Same poe-is-the-CI-contract model, dogfooding root's own tools (ruff/mypy/deptry/pytest/nox/commitizen/pre-commit).
 Tasks in `template/pyproject.toml.jinja`: `lint`, `deps-check`, `audit`, `test [cpus] [path]`, `test-all` (nox
-3.11–3.13; `noxfile.py` is the version SoT), `build`, `check-wheel`, `bump`, `docs` — all covered end-to-end in the
-shipped `docs/user-guide.md` (CI/CD, versioning, security, coding agents, Hydra entrypoint, tooling conventions).
+3.11–3.13; `noxfile.py` is the version SoT), `build`, `check-wheel`, `bump`, `docs`, plus `check-github`/`setup-github`
+on GitHub (apply `.github/repo-settings.toml` with configure-gh-repo; never run `setup-github` yourself) — all covered
+end-to-end in the shipped `docs/user-guide.md` (CI/CD, versioning, security, coding agents, Hydra entrypoint, tooling
+conventions).
 
 `ci_platform` (`gitlab`/`github`/`both`, default `github`) selects which CI files render. URLs use `project_name`, never
 `package_name`; reference `repo_url`/`docs_url` from `copier.yml`, never hardcode hosts (`both` resolves to the GitHub

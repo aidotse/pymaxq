@@ -41,5 +41,11 @@ uv run poe docs --strict   # docs build (run `poe test` first: the site embeds i
     the version or edit `CHANGELOG.md` by hand; CI does both on merge.
 - **Branches**: `main` is protected. Work on a branch and open a pull/merge request.
 - **CI**: CI files only call `poe` tasks. Put new logic in a `poe` task in `pyproject.toml`, not in CI YAML.
+{%- if ci_platform in ['github', 'both'] %}
+    If you add or rename a job that pull requests must pass, add it to `required_checks` in
+    `.github/repo-settings.toml`.
+- **Repository settings**: `.github/repo-settings.toml` holds the GitHub repository's settings. Don't run
+    `poe setup-github`: it changes them on GitHub, which is for a maintainer to do.
+{%- endif %}
 - **Template**: this project was generated from [PyMaxQ](https://github.com/aidotse/pymaxq) and pulls updates with
     `copier update`. Don't edit `.copier-answers.yml` by hand.

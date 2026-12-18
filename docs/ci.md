@@ -139,4 +139,6 @@ that requires the bare job name waits forever. Two more cases to keep in mind wh
 - If a merge queue is ever turned on, `ci.yml` needs a `merge_group:` trigger, or queued PRs wait forever.
 
 Required settings (ruleset, deploy key, Actions permissions, Pages source, PyPI trusted publisher) are under "Repository
-settings → If On GitHub..." in the [Generated Project Guide](user-guide.md#if-on-github).
+settings → If On GitHub..." in the [Generated Project Guide](user-guide.md#if-on-github). All but the trusted publisher
+are in the shipped `.github/repo-settings.toml`, which `uv run poe setup-github` applies; its `required_checks` must
+match the job names above.
