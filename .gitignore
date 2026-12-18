@@ -12,7 +12,6 @@ CLAUDE.local.md
 .claude/.headroom*
 .serena/
 .dogfood-site/
-docs/index.md
 docs/license.md
 docs/stylesheets/
 docs/fonts/
@@ -75,6 +74,9 @@ public/
 /public
 docs/_build/
 docs/exported/
+# Copied in from README.md and LICENSE.md by `poe docs` on every build.
+docs/index.md
+docs/LICENSE.md
 
 # ── Hydra run outputs ──────────────────────────────────────────────────
 outputs/

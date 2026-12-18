@@ -314,6 +314,15 @@ def test_ships_security_policy(tmp_path: Path, platform: str, expected: str) -> 
     assert ("advisories" in policy) is (platform != "gitlab")
 
 
+def test_docs_build_copies_are_ignored(tmp_path: Path) -> None:
+    """`poe docs` copies README.md and LICENSE.md into docs/ on every build; the copies must not show as changes."""
+    out = _generate(tmp_path, HYPHEN)
+    ignored = (out / ".gitignore").read_text().splitlines()
+    assert "docs/index.md" in ignored
+    assert "docs/LICENSE.md" in ignored
+    assert "cp README.md docs/index.md" in (out / "pyproject.toml").read_text()
+
+
 def test_copier_answers_file_present(tmp_path: Path) -> None:
     """The answers file must be written so `copier update` works."""
     out = _generate(tmp_path, HYPHEN)

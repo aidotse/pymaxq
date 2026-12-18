@@ -19,7 +19,6 @@ CLAUDE.local.md
 .claude/.headroom*
 .serena/
 .dogfood-site/
-docs/index.md
 docs/license.md
 docs/stylesheets/
 docs/fonts/
