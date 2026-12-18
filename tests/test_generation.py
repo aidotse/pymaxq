@@ -312,6 +312,9 @@ def test_ships_security_policy(tmp_path: Path, platform: str, expected: str) -> 
     policy = (out / "SECURITY.md").read_text()
     assert expected in policy
     assert ("advisories" in policy) is (platform != "gitlab")
+    # The URL varies in length, so it must only appear in a link reference definition, which mdformat never rewraps.
+    # Inline in a paragraph, a long URL makes mdformat reflow the file and fails the project's first `poe lint`.
+    assert [line for line in policy.splitlines() if expected in line] == [f"[report]: {expected}"]
 
 
 def test_docs_build_copies_are_ignored(tmp_path: Path) -> None:
