@@ -71,8 +71,8 @@ uv run poe generate        # render a sample from HEAD into .dogfood-site/ to in
 
 Same poe-is-the-CI-contract model, dogfooding root's own tools (ruff/mypy/deptry/pytest/nox/commitizen/pre-commit).
 Tasks in `template/pyproject.toml.jinja`: `lint`, `deps-check`, `audit`, `test [cpus] [path]`, `test-all` (nox
-3.11–3.13; `noxfile.py` is the version SoT), `build`, `bump`, `docs` — all covered end-to-end in the shipped
-`docs/user-guide.md` (CI/CD, versioning, security, coding agents, Hydra entrypoint, tooling conventions).
+3.11–3.13; `noxfile.py` is the version SoT), `build`, `check-wheel`, `bump`, `docs` — all covered end-to-end in the
+shipped `docs/user-guide.md` (CI/CD, versioning, security, coding agents, Hydra entrypoint, tooling conventions).
 
 `ci_platform` (`gitlab`/`github`/`both`, default `github`) selects which CI files render. URLs use `project_name`, never
 `package_name`; reference `repo_url`/`docs_url` from `copier.yml`, never hardcode hosts (`both` resolves to the GitHub

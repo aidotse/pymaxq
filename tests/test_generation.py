@@ -262,6 +262,58 @@ def test_reusable_pipeline_is_generic(tmp_path: Path) -> None:
     assert "github.repository" in text
 
 
+def test_release_push_uses_deploy_key(tmp_path: Path) -> None:
+    """The `bump` job pushes through a deploy key held in the `release` environment, the only credential a repository
+    ruleset in an organisation lets through without a person's token. Dropping either line (e.g. while resolving a
+    `copier update` conflict) silently sends releases back to the built-in token, which the ruleset rejects."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": "github"})
+    text = (out / ".github" / "workflows" / "reusable-pipeline.yml").read_text()
+    assert "environment: release" in text
+    assert "ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}" in text
+    assert "token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}" in text  # fallback without the key
+
+
+def test_docs_build_runs_on_every_pr(tmp_path: Path) -> None:
+    """`core-pipeline / docs` is a required check, so the `docs` job must run on PRs (where `bump` is skipped), not
+    only after a release; it deploys only on a release or a manual redeploy. The callers wire the redeploy input."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": "github"})
+    workflows = out / ".github" / "workflows"
+    text = (workflows / "reusable-pipeline.yml").read_text()
+    assert "needs: [quality, bump]" in text
+    assert "if: ${{ !cancelled() && needs.quality.result == 'success' }}" in text
+    assert "needs.docs.outputs.deploy == 'true'" in text
+    caller = (workflows / "ci.yml").read_text()
+    assert "workflow_dispatch:" in caller
+    assert "redeploy_docs: ${{ inputs.redeploy_docs == true }}" in caller
+
+
+@pytest.mark.parametrize("platform", ["github", "gitlab"])
+def test_ships_check_wheel_task(tmp_path: Path, platform: str) -> None:
+    """`poe check-wheel` imports the *package* (underscored), not the project slug, and CI runs it on both platforms."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": platform})
+    pyproject = (out / "pyproject.toml").read_text()
+    assert "[tool.poe.tasks.check-wheel]" in pyproject
+    assert "import my_cool_project;" in pyproject
+    ci = out / (".github/workflows/reusable-pipeline.yml" if platform == "github" else ".gitlab-ci.yml")
+    assert "poe check-wheel" in ci.read_text()
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected"),
+    [
+        ("github", "https://github.com/acme/my-cool-project/security/advisories/new"),
+        ("both", "https://github.com/acme/my-cool-project/security/advisories/new"),
+        ("gitlab", "https://gitlab.com/acme/my-cool-project/-/issues/new?issue[confidential]=true"),
+    ],
+)
+def test_ships_security_policy(tmp_path: Path, platform: str, expected: str) -> None:
+    """SECURITY.md sends reporters to the host's private channel, built from `repo_url`."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": platform})
+    policy = (out / "SECURITY.md").read_text()
+    assert expected in policy
+    assert ("advisories" in policy) is (platform != "gitlab")
+
+
 def test_copier_answers_file_present(tmp_path: Path) -> None:
     """The answers file must be written so `copier update` works."""
     out = _generate(tmp_path, HYPHEN)

@@ -6,8 +6,10 @@
 # ==============================================================================
 
 
+CLAUDE.local.md
 .claude/settings.local.json
 .claude/plans/
+.claude/.headroom*
 .serena/
 .dogfood-site/
 docs/index.md
