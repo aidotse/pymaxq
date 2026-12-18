@@ -56,14 +56,14 @@ git checkout -b feat/initial-setup               # branch off: main is protected
 > A `feat:` first commit cuts your first release (`v0.1.0`) on push, so the docs site and release publish immediately —
 > a `chore:`/`docs:` message would produce no release, leaving the docs site and badges empty until your first feature.
 
-> **Before your first release — one-time setup.** In your host's UI: **(1)** on GitHub, enable Pages (**Settings → Pages
-> → Source: "GitHub Actions"**), or the docs-deploy job fails; and **(2)** give CI a way to push the release commit —
-> and here the platforms differ. On **GitHub**, once you protect the default branch with a ruleset (recommended — the
-> shipped `no-commit-to-branch` hook and PR workflow assume it), give the release push a way past it: a write-access
-> deploy key stored as the `RELEASE_DEPLOY_KEY` secret of a `release` environment (recommended), or a `RELEASE_TOKEN`;
-> leave `main` unprotected and the default token pushes the release itself, but then it isn't protected. On **GitLab**,
-> a `CI_REPO_ACCESS` token is required regardless — the pipeline authenticates the push with it, and the default branch
-> is protected out of the box. The full per-platform steps and the *why* are in the
+> **Right after your first push — one-time setup.** On **GitHub**, run `uv run poe setup-github` (it needs the
+> [GitHub CLI](https://cli.github.com/), logged in as a repository admin). It applies the shipped
+> `.github/repo-settings.toml` with [configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset
+> protecting `main` with the CI checks it requires, a deploy key in a `release` environment so the release push gets
+> past that ruleset, Pages for the docs site, and the security and Actions settings. Run it before the first pipeline
+> reaches its release step, a few minutes after the push. On **GitLab**, a `CI_REPO_ACCESS` token is required before the
+> first push: the pipeline authenticates the release push with it, and the default branch is protected out of the box.
+> The full per-platform steps and the *why* are in the
 > [Generated Project Guide → Repository settings](user-guide.md#repository-settings).
 
 From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — `uv run poe lint`, `uv run poe test`,
@@ -71,10 +71,11 @@ From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — 
 
 ## Repository settings
 
-After the first push, a handful of one-time settings in your host's UI get you to a green first pipeline and keep `main`
-protected: merge and Actions settings, a ruleset on the default branch with the CI checks it requires, a release-push
-credential, security features, GitHub Pages, and (optionally) package/Docker publishing. Because the generated project
-ships these instructions itself, they live in **one place** — the
+After the first push, a handful of one-time settings get you to a green first pipeline and keep `main` protected: merge
+and Actions settings, a ruleset on the default branch with the CI checks it requires, a release-push credential,
+security features, GitHub Pages, and (optionally) package/Docker publishing. On GitHub, `uv run poe setup-github`
+applies all but the publishing from the shipped `.github/repo-settings.toml`; on GitLab they're done by hand. Because
+the generated project ships these instructions itself, they live in **one place** — the
 [Generated Project Guide → Repository settings](user-guide.md#repository-settings) — rather than being duplicated here.
 
 ## Stay up to date

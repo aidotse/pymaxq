@@ -1,0 +1,18 @@
+# PyMaxQ's own GitHub settings, for configure-gh-repo (https://github.com/aidotse/configure-gh-repo):
+# `uv run poe check-github` compares them with the repository, `uv run poe setup-github` applies them.
+# The same as a generated project's (template/.github/repo-settings.toml), plus this repository's own CI jobs.
+
+[ruleset]
+required_checks = [
+  "core-pipeline / quality",
+  "core-pipeline / test-matrix",
+  "core-pipeline / docs",
+  "enforce-sync",
+  "e2e-dogfood",
+]
+
+[release]
+deploy_key = true
+
+[pages]
+enabled = true

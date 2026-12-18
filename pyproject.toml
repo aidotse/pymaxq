@@ -187,6 +187,16 @@ cmd = "zensical serve"
 deps = ["docs-prep"] # need the output of `test` to include test report in docs, but not marked here -> enforced in CI
 help = "Serve the documentation locally"
 
+# This repository's GitHub settings (.github/repo-settings.toml), compared and applied with configure-gh-repo, as in a
+# generated project. Needs the GitHub CLI (`gh`), logged in as a repository admin.
+[tool.poe.tasks.check-github]
+cmd = "uvx --from git+https://github.com/aidotse/configure-gh-repo configure-gh-repo check"
+help = "Compare the GitHub repository's settings with .github/repo-settings.toml; change nothing."
+
+[tool.poe.tasks.setup-github]
+cmd = "uvx --from git+https://github.com/aidotse/configure-gh-repo configure-gh-repo apply"
+help = "Apply .github/repo-settings.toml to the GitHub repository (shows the changes and asks first)."
+
 [tool.poe.tasks.clean]
 shell = """
   rm -rf \

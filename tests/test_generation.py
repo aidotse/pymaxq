@@ -13,6 +13,7 @@ commit first), otherwise these tests would run against stale committed state. Th
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import copier
@@ -271,6 +272,59 @@ def test_release_push_uses_deploy_key(tmp_path: Path) -> None:
     assert "environment: release" in text
     assert "ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}" in text
     assert "token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}" in text  # fallback without the key
+
+
+@pytest.mark.parametrize("platform", ["github", "both", "gitlab"])
+def test_ships_repo_settings(tmp_path: Path, platform: str) -> None:
+    """GitHub projects ship their repository settings and the poe tasks to apply them; GitLab-only ones get neither."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": platform})
+    pyproject = (out / "pyproject.toml").read_text()
+    on_github = platform != "gitlab"
+    assert (out / ".github" / "repo-settings.toml").is_file() is on_github
+    assert ("[tool.poe.tasks.setup-github]" in pyproject) is on_github
+    assert ("[tool.poe.tasks.check-github]" in pyproject) is on_github
+    if on_github:
+        settings = tomllib.loads((out / ".github" / "repo-settings.toml").read_text())
+        assert settings["release"]["deploy_key"] is True
+        assert settings["pages"]["enabled"] is True
+
+
+def _job_names(workflow: str) -> set[str]:
+    """The job ids of a workflow file: the two-space-indented keys under `jobs:`."""
+    jobs = workflow.split("\njobs:\n", 1)[1]
+    return set(re.findall(r"^  ([A-Za-z0-9_-]+):\s*$", jobs, flags=re.MULTILINE))
+
+
+def _assert_checks_exist(checks: list[str], ci: str, reusable: str) -> None:
+    """Every required check names a real job, as GitHub reports it (`<caller> / <job>` for a called workflow's job).
+
+    A check that no job reports stays pending forever, so a typo or a renamed job would block every pull request.
+    """
+    assert checks
+    for check in checks:
+        caller, _, job = check.rpartition(" / ")
+        if caller:
+            assert caller in _job_names(ci), check
+            assert job in _job_names(reusable), check
+        else:
+            assert job in _job_names(ci), check
+
+
+def test_required_checks_name_real_jobs(tmp_path: Path) -> None:
+    """The shipped `required_checks` match the jobs of the generated workflows."""
+    out = _generate(tmp_path, {**HYPHEN, "ci_platform": "github"})
+    workflows = out / ".github" / "workflows"
+    settings = tomllib.loads((out / ".github" / "repo-settings.toml").read_text())
+    ci, reusable = (workflows / "ci.yml").read_text(), (workflows / "reusable-pipeline.yml").read_text()
+    _assert_checks_exist(settings["ruleset"]["required_checks"], ci, reusable)
+
+
+def test_root_required_checks_name_real_jobs() -> None:
+    """PyMaxQ's own `required_checks` match the jobs of its own workflows."""
+    workflows = REPO_ROOT / ".github" / "workflows"
+    settings = tomllib.loads((REPO_ROOT / ".github" / "repo-settings.toml").read_text())
+    ci, reusable = (workflows / "ci.yml").read_text(), (workflows / "reusable-pipeline.yml").read_text()
+    _assert_checks_exist(settings["ruleset"]["required_checks"], ci, reusable)
 
 
 def test_docs_build_runs_on_every_pr(tmp_path: Path) -> None:

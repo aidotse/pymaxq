@@ -264,6 +264,21 @@ args = [
   { name = "strict", type = "boolean", help = "Abort the build on warnings" },
 ]
 
+{% if ci_platform in ['github', 'both'] -%}
+# --- Repository settings (GitHub) -------------------------------------------------------------------------------------
+
+# Compare and apply the GitHub repository settings in .github/repo-settings.toml with configure-gh-repo, run from the
+# latest state of its repository (pin a release with `...configure-gh-repo@v0.1.0`). Needs the GitHub CLI (`gh`),
+# logged in as a repository admin. Extra arguments are passed on, e.g. `uv run poe setup-github --yes`.
+[tool.poe.tasks.check-github]
+cmd = "uvx --from git+https://github.com/aidotse/configure-gh-repo configure-gh-repo check"
+help = "Compare the GitHub repository's settings with .github/repo-settings.toml; change nothing."
+
+[tool.poe.tasks.setup-github]
+cmd = "uvx --from git+https://github.com/aidotse/configure-gh-repo configure-gh-repo apply"
+help = "Apply .github/repo-settings.toml to the GitHub repository (shows the changes and asks first)."
+
+{% endif -%}
 
 # --- Utility ----------------------------------------------------------------------------------------------------------
 

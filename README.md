@@ -28,13 +28,11 @@ uv run pre-commit install                        # enable hooks *after* the firs
 git checkout -b feat/initial-setup               # main is protected; do further work on branches
 ```
 
-> **Before your first release (one-time):** on GitHub, enable Pages (**Settings → Pages → Source: "GitHub Actions"**) —
-> the docs-deploy job fails without it. For the release push, the platforms differ: on **GitHub**, once you protect the
-> default branch (recommended — the shipped `no-commit-to-branch` hook and PR workflow assume it), give CI a way past
-> that protection — a `RELEASE_TOKEN` secret or a `github-actions[bot]` bypass (leave `main` unprotected and the default
-> token pushes the release itself, but then it isn't protected). On **GitLab**, a `CI_REPO_ACCESS` token is required
-> either way — the pipeline authenticates the push with it, and the default branch is protected out of the box. Full
-> per-platform steps:
+> **Right after your first push (one-time):** on **GitHub**, run `uv run poe setup-github`. It applies the shipped
+> `.github/repo-settings.toml` with [configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset
+> protecting `main`, a deploy key for the release push, Pages for the docs, and the security settings. On **GitLab**,
+> add a `CI_REPO_ACCESS` token before the first push: the pipeline authenticates the release push with it, and the
+> default branch is protected out of the box. Full per-platform steps:
 > [Generated Project Guide → Repository settings](https://aidotse.github.io/pymaxq/user-guide/#repository-settings).
 
 Copier prompts for the project name, package name, description, author, namespace, and`ci_platform` (`github` default /

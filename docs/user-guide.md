@@ -152,8 +152,8 @@ You can preview the next changelog locally with `uv run poe changelog`.
 
 ## Repository settings
 
-> These are the one-time steps to get **your generated project** to a green first pipeline — do them in your repo's
-> hosting UI after the first push.
+> These are the one-time steps to get **your generated project** to a green first pipeline — do them right after the
+> first push. On GitHub, `uv run poe setup-github` does most of them for you.
 
 A few settings live in the hosting platform's UI. Most importantly, **protect the default branch**: the
 `no-commit-to-branch` pre-commit hook only blocks direct commits *locally* (in each contributor's clone), so pair it
@@ -187,8 +187,36 @@ configure a [GitLab Renovate runner](https://docs.renovatebot.com/modules/platfo
 
 ### If On GitHub...
 
-Do these once, as a repository admin, right after the first push to `main`. Do them in this order: once the ruleset is
-active, nobody can push to `main` directly.
+Do these once, as a repository admin, right after the first push to `main`: once the ruleset is active, nobody can push
+to `main` directly, not even you.
+
+#### The quick way: `poe setup-github`
+
+`.github/repo-settings.toml` lists this project's settings, and
+[configure-gh-repo](https://github.com/aidotse/configure-gh-repo) applies them. The file lists only what differs from
+the tool's defaults, which are the settings described below. You need the [GitHub CLI](https://cli.github.com/) (`gh`),
+logged in as a repository admin.
+
+```bash
+git push -u origin main          # the first push, before the ruleset exists
+uv run poe setup-github          # lists the changes, asks, applies them, then checks them all
+uv run poe check-github          # any time later: compare, change nothing; exits 1 on a difference
+```
+
+Run `setup-github` right after the first push. That push starts a pipeline that releases `v0.1.0` a few minutes later,
+and its push needs the deploy key and Pages to be in place by then. If you're later than that and the `bump` or
+`deploy-docs` job fails, open the run under **Actions** and choose **Re-run failed jobs**.
+
+Both tasks run the tool's latest version from its repository, so there's nothing to install or update. Good to know:
+
+- *CodeQL* stays as it is unless you add `codeql = true` under `[security]`.
+- *Collaborators only* for pull requests and issues has no API, so with `pull_requests = "collaborators"` under
+    `[contributions]` the tool prints it as a manual step. See [Who can contribute](#who-can-contribute).
+- *Not covered*: Renovate (above) and publishing the package or an image (see
+    [Pages and publishing](#pages-and-publishing)).
+
+To change a setting, edit `.github/repo-settings.toml` and run `setup-github` again. Running it again changes nothing
+that already matches. The sections below describe each setting, and are the steps to follow by hand without the tool.
 
 #### Pull requests
 
@@ -232,7 +260,7 @@ Branches**), delete it once the ruleset is active: both apply, and having one se
 #### Let the release push past the ruleset
 
 The `bump` job pushes the version bump commit and tag to `main`, which the ruleset now protects. The recommended way to
-let it through needs no token and nothing that expires:
+let it through needs no token and nothing that expires. `setup-github` does these steps for you:
 
 1. Generate an SSH key pair: `ssh-keygen -t ed25519 -N "" -C release -f release-key`.
 1. Add the public half (`release-key.pub`) as a deploy key with **Allow write access** (**Settings → Deploy keys**).
@@ -267,13 +295,13 @@ Under **Settings → Advanced Security** (*Code security* on some plans):
 
 #### Pages and publishing
 
-- **Pages** — **enable once, by hand, before your first release.** Set **Settings → Pages → Source: "GitHub Actions"**.
-    CI cannot enable Pages for you: creating the site needs `administration: write`, a permission the default
-    `GITHUB_TOKEN` never has. Until you do this the `deploy-docs` job fails; once enabled it stays enabled. Docs are
-    then deployed by the official GitHub Pages Actions from the release workflow run — there is no `gh-pages` branch,
-    and only the single current version is published. Also limit the `github-pages` environment's deployment branches to
-    `main` (**Settings → Environments**). If you enable Pages after a release, redeploy the docs without a new one:
-    **Actions → CI/CD → Run workflow** on `main`, with *Rebuild and redeploy the docs site* ticked.
+- **Pages** — **enable once, before your first release** (`setup-github` does it). Set **Settings → Pages → Source:
+    "GitHub Actions"**. CI cannot enable Pages for you: creating the site needs `administration: write`, a permission
+    the default `GITHUB_TOKEN` never has. Until you do this the `deploy-docs` job fails; once enabled it stays enabled.
+    Docs are then deployed by the official GitHub Pages Actions from the release workflow run — there is no `gh-pages`
+    branch, and only the single current version is published. Also limit the `github-pages` environment's deployment
+    branches to `main` (**Settings → Environments**). If you enable Pages after a release, redeploy the docs without a
+    new one: **Actions → CI/CD → Run workflow** on `main`, with *Rebuild and redeploy the docs site* ticked.
 - **Publishing the package** — *opt-in; unset `PUBLISH_TARGET` means no package is published*:
     - *PyPI via OIDC Trusted Publishing*: set repo **variable** `PUBLISH_TARGET=pypi-oidc` and configure a
         [trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI for this repo (workflow file `ci.yml`,
@@ -386,6 +414,23 @@ it calls a change done.
 
 Pull in template improvements with `copier update --trust` from a clean working tree. By default it moves to the latest
 released template tag. Review the diff, then run `uv sync` so the lockfile picks up any dependency changes.
+
+### Upgrading to 0.7 (repository settings as a file)
+
+Template 0.7 adds `.github/repo-settings.toml` and the `check-github` and `setup-github` tasks (see
+[The quick way](#the-quick-way-poe-setup-github)). Nothing changes on GitHub until you run `setup-github`. If you set up
+the repository by hand, run `uv run poe check-github` first and read its output:
+
+- *Ruleset and deploy key*: the tool finds its ruleset by name (`Protect default branch`) and its deploy key by title
+    (`release (configure-gh-repo)`). If yours have other names, set `name` under `[ruleset]` and `key_title` under
+    `[release]` to match them. Otherwise `setup-github` adds a second ruleset next to yours, and a new deploy key and
+    `RELEASE_DEPLOY_KEY` secret in place of the old ones.
+- *Classic branch protection* on `main` is deleted once the ruleset is in place. Add `delete_classic_protection = false`
+    under `[ruleset]` to keep it.
+- *Other rulesets* are listed, not changed. Remove any that duplicate the new one.
+
+After switching the release push to the deploy key, you can delete a `RELEASE_TOKEN` secret and any bypass you added for
+it.
 
 ### Upgrading to 0.6 (repository hardening)
 

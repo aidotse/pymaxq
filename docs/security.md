@@ -53,7 +53,9 @@ settings, this keeps unreviewed or unsafe changes out of your default branch.
 
 ## Repository settings (GitHub)
 
-The generated project's guide walks through the settings that complete this posture on the server side
+These settings complete this posture on the server side. Generated projects ship them in `.github/repo-settings.toml`,
+and `uv run poe setup-github` applies them with [configure-gh-repo](https://github.com/aidotse/configure-gh-repo); the
+generated project's guide also walks through them by hand
 ([Repository settings → If On GitHub...](user-guide.md#if-on-github)):
 
 - a **ruleset** on the default branch: PRs only, the CI checks required, no force-push or deletion, and no bypass except

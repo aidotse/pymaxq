@@ -1,0 +1,18 @@
+# This repository's GitHub settings, for configure-gh-repo (https://github.com/aidotse/configure-gh-repo):
+# `uv run poe check-github` compares them with the repository, `uv run poe setup-github` applies them.
+# Only what differs from the tool's defaults is listed; the defaults are what docs/user-guide.md describes under
+# "If On GitHub...". To see every setting, run:
+#   uvx --from git+https://github.com/aidotse/configure-gh-repo configure-gh-repo init -o -
+
+[ruleset]
+# The CI jobs a pull request must pass. A job in reusable-pipeline.yml reports as `core-pipeline / <job>`.
+required_checks = ["core-pipeline / quality", "core-pipeline / test-matrix", "core-pipeline / docs"]
+
+[release]
+# The `bump` job pushes the release with this deploy key, which the ruleset lets through.
+deploy_key = true
+
+[pages]
+# The docs site, deployed by the `deploy-docs` job. Set to false to leave Pages alone, e.g. when your plan has no Pages
+# for a private repository.
+enabled = true
