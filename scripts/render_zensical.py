@@ -48,8 +48,8 @@ PYMAXQ_NAV = """nav = [
     { "Contributing" = "process.md" },
   ] },
   { "Tooling" = [
-    { "Claude Code" = "claude-code.md" },
     { "CI" = "ci.md" },
+    { "Coding agents" = "coding-agents.md" },
     { "Copier" = "copier.md" },
     { "Deptry" = "deptry.md" },
     { "Hydra" = "hydra.md" },

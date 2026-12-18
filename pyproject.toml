@@ -33,12 +33,6 @@ dev = [
     "jinja2>=3.1.6",
 ]
 
-[project.optional-dependencies]
-# Optional AI/agent tooling for developing this project (e.g. with Claude Code). Install with: `uv sync --extra agent`.
-agent = [
-    "headroom-ai[code,html,mcp,otel,proxy,relevance,reports,spreadsheet]>=0.27.0",
-]
-
 # Tool configs --------------------------------------------------------------------------------------------------------
 
 [tool.uv]
@@ -95,10 +89,6 @@ extend_exclude = [
   "noxfile.py",   # dev-only orchestration, not shipped code — don't scan it.
   "scripts",      # dev-only orchestration (render_*.py, bump.py), not shipped code.
 ]
-
-[tool.deptry.per_rule_ignores]
-# headroom-ai is optional agent/dev tooling, intentionally not imported by any module.
-DEP002 = ["headroom-ai"]
 
 [tool.pytest.ini_options]
 addopts = [

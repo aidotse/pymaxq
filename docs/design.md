@@ -23,6 +23,8 @@ From a single `copier copy`, you have a project that can:
 - version itself automatically from commit messages, with a generated changelog ([commitizen](versioning.md));
 - build, publish, document, and release through CI on GitLab or GitHub ([CI/CD](ci.md), [Documentation](zensical.md));
 - keep its dependencies current automatically ([Renovate](https://docs.renovatebot.com/));
+- tell any coding agent how to build, verify and contribute, from one agent-neutral file
+    ([AGENTS.md](coding-agents.md));
 - and pull in future improvements to the template it came from ([`copier update`](copier.md)).
 
 ## The cross-cutting design choices
@@ -79,6 +81,7 @@ single-purpose tools into a few fast, well-maintained ones:
 | Documentation                        | **Zensical** + mkdocstrings           | Sphinx; Markdown, API docs from docstrings                                                                      |
 | Scaffolding                          | **Copier**                            | cookiecutter / hand-rolled scripts; supports *updates*, not just one-shot generation                            |
 | Dependency updates                   | **Renovate**                          | Dependabot; works on GitLab **and** GitHub                                                                      |
+| Coding-agent instructions            | **AGENTS.md**                         | one file per agent; an open convention most agents read, agent-specific setup left to each project              |
 
 None of this is locked in: each tool is configured in `pyproject.toml` (or its own small config file) and links to its
 own upstream docs, so you can tune, swap, or remove any piece as your project's needs evolve.

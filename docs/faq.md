@@ -10,10 +10,10 @@ template into an existing project, run `copier update`. See [Templating with Cop
 
 You can specify your project dependencies directly in the `pyproject.toml` file, in either the
 `[project] -> dependencies=[...]` section for main (runtime) dependencies or the `[dependency-groups]` section for
-development dependencies. Optional features go under `[project.optional-dependencies]` as named extras — for example
-this template ships an `agent` extra, which you install with `uv sync --extra agent`. If in doubt, you can always just
-run `uv add <package>`; it will find the most recent version of your dependency that is compatible with your existing
-dependencies. Finally, install all your dependencies using `uv sync`, or only select groups with `uv sync --group=...`.
+development dependencies. Optional features go under `[project.optional-dependencies]` as named extras, which you
+install with `uv sync --extra <name>`. If in doubt, you can always just run `uv add <package>`; it will find the most
+recent version of your dependency that is compatible with your existing dependencies. Finally, install all your
+dependencies using `uv sync`, or only select groups with `uv sync --group=...`.
 
 ## How do I "reset" my virtual environment?
 

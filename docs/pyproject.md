@@ -74,5 +74,4 @@ knowing when you go looking for a setting:
 - `[tool.deptry]` — dependency hygiene, including any rule-scoped ignores (see [deptry](deptry.md)).
 - `[tool.hatch.version]` — tells the build backend to derive the version from git tags.
 
-Optional features live under `[project.optional-dependencies]` as named extras (this template ships an `agent` extra),
-installed with `uv sync --extra <name>`.
+Optional features live under `[project.optional-dependencies]` as named extras, installed with `uv sync --extra <name>`.

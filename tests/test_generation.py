@@ -12,7 +12,6 @@ commit first), otherwise these tests would run against stale committed state. Th
 ``vcs_ref="HEAD"`` below pins to HEAD when a git repo is present.
 """
 
-import os
 import re
 from pathlib import Path
 
@@ -183,21 +182,28 @@ def test_readme_ci_badge_matches_platform(tmp_path: Path) -> None:
     assert "/actions/workflows/ci.yml/badge.svg" not in gl
 
 
-def test_ships_claude_code_assets(tmp_path: Path) -> None:
-    """The generated project ships the opt-in, executable Claude Code status-line utility."""
+def test_ships_agent_instructions(tmp_path: Path) -> None:
+    """The generated project ships one agent-neutral AGENTS.md, rendered for the project, and nothing tied to a specific
+    agent: no CLAUDE.md, no .claude/, no agent-specific ignores or dependencies. Integrating a particular agent is left
+    to each project (the user guide shows how common agents pick up AGENTS.md)."""
     out = _generate(tmp_path, HYPHEN)
-    statusline = out / ".claude" / "statusline.sh"
-    assert statusline.is_file()
-    assert statusline.read_text().startswith("#!/usr/bin/env bash")
-    assert os.access(statusline, os.X_OK), "statusline.sh should ship executable"
+    agents = (out / "AGENTS.md").read_text()
+    assert "`my-cool-project`" in agents
+    assert "`my_cool_project/`" in agents
+    assert "uv run poe lint" in agents
+    assert "claude" not in agents.lower()
+    assert not (out / "CLAUDE.md").exists()
+    assert not (out / ".claude").exists()
+    assert ".claude" not in (out / ".gitignore").read_text()
+    assert "headroom" not in (out / "pyproject.toml").read_text()
 
 
 def test_ships_task_copied_files(tmp_path: Path) -> None:
     """The `_tasks` in copier.yml `cp` five files into the generated project from the
     template repo root (`_src_path`), not from `template/`, so no `.jinja` rendering or
     `_exclude` guard protects them. A rename/move at the repo root would silently ship a
-    project missing these; statusline.sh and reusable-pipeline.yml are covered elsewhere,
-    so this pins the remaining four."""
+    project missing these; reusable-pipeline.yml is covered elsewhere, so this pins the
+    remaining four."""
     out = _generate(tmp_path, HYPHEN)
     for rel in ("renovate.json", "noxfile.py", "docs/user-guide.md", "scripts/bump.py"):
         assert (out / rel).is_file(), f"{rel} should be copied into the project by a _tasks entry"
@@ -221,7 +227,6 @@ def test_task_copies_work_from_url_source(tmp_path: Path) -> None:
     # With the bug these are missing because their `cp` task failed against the URL.
     for rel in ("renovate.json", "noxfile.py", "docs/user-guide.md", "scripts/bump.py"):
         assert (tmp_path / rel).is_file(), f"{rel} not copied from a URL template source"
-    assert (tmp_path / ".claude" / "statusline.sh").is_file()
     assert (tmp_path / ".github" / "workflows" / "reusable-pipeline.yml").is_file()
 
 

@@ -18,12 +18,6 @@ dependencies = [
     "loguru>=0.7.3",
 ]
 
-[project.optional-dependencies]
-# Optional AI/agent tooling for developing this project (e.g. with Claude Code). Install with: `uv sync --extra agent`.
-agent = [
-    "headroom-ai[code,html,mcp,otel,proxy,relevance,reports,spreadsheet]>=0.27.0",
-]
-
 [project.urls]
 Homepage = "{{ repo_url }}"
 Documentation = "{{ docs_url }}"
@@ -156,8 +150,6 @@ known_first_party = ["{{ package_name }}"]
 extend_exclude = ["noxfile.py"] # dev-only orchestration, not shipped code — don't scan it.
 
 [tool.deptry.per_rule_ignores]
-# headroom-ai is optional agent/dev tooling, intentionally not imported by the package.
-DEP002 = ["headroom-ai"]
 # pytest is imported by the test suite (the test/ dir) but is correctly a dev dependency.
 DEP004 = ["pytest"]
 
