@@ -46,25 +46,36 @@ _tasks:
     {% endif %}
 
 _message_after_copy: |
-  Your project "{{ project_name }}" has been created.
+  Your project "{{ project_name }}" has been created. Next steps, in order
+  (details: docs/user-guide.md, "Starting a new project"):
 
-  Next steps:
+  1. Commit the scaffold:
     cd {{ _copier_conf.dst_path }}
     uv sync                      # create the virtualenv + install dependencies
     git init && git add -A       # start tracking the generated files
     uv run poe lint              # auto-format the freshly rendered files (re-run + re-add if it reports changes)
     git add -A
-    git commit -m "feat: initial project scaffold"   # feat -> cuts your first release (v0.1.0), deploying docs on push
+    git commit -m "chore: initial project scaffold"   # chore: releases nothing, so step 2 has no deadline
     uv run pre-commit install    # after the 1st commit: once installed, no-commit-to-branch blocks commits on main
-    git checkout -b feat/initial-setup   # branch off: main is protected by no-commit-to-branch
-  {% if ci_platform in ['github', 'both'] %}
-  Right after your first push (GitHub) -- details in docs/user-guide.md ("Repository settings"):
-    uv run poe setup-github      # ruleset, release deploy key, Pages, security (needs `gh`, as a repo admin)
-  {% endif %}
-  {% if ci_platform in ['gitlab', 'both'] %}
-  Before your first push (GitLab) -- full steps in docs/user-guide.md ("Repository settings"):
-    - add a CI_REPO_ACCESS token (Maintainer; read/write) + protect the default branch
-  {% endif %}
+  {%- if ci_platform in ['github', 'both'] %}
+
+  2. Push it and apply the repository settings (GitHub). Needs the GitHub CLI (gh), logged in as a repo admin:
+    gh repo create {{ group }}/{{ project_name }} --public --source . --push   # or --private
+    uv run poe setup-github      # ruleset, release deploy key, Pages, security: shows the changes and asks first
+    gh workflow run ci.yml --ref main -f redeploy_docs=true   # publish the docs site for the first time
+  {%- endif %}
+  {%- if ci_platform == 'gitlab' %}
+
+  2. Push it to GitLab, then before your first release add a CI_REPO_ACCESS token and protect the default branch
+     (docs/user-guide.md, "If On GitLab..."). The docs site appears with your first release: GitLab's pipeline
+     publishes the docs only when it releases.
+  {%- elif ci_platform == 'both' %}
+     GitLab mirror: add a CI_REPO_ACCESS token there too (docs/user-guide.md, "If On GitLab...").
+  {%- endif %}
+
+  3. Work on a branch; the first merged feat: or fix: commit releases v0.1.0:
+    git checkout -b feat/first-feature
+
 # --- Questions -------------------------------------------------------------
 project_name:
   type: str

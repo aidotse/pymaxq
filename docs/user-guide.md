@@ -17,6 +17,82 @@ Python project and want to do this in a principled way, this is a good starting 
 high level, but with an implicit assumption that you have some basic coding experience already, i.e. know how to use
 `git` and have an otherwise high level understanding of how Python projects are structured and work.
 
+## Starting a new project
+
+> **Just generated this project?** Do these steps once, in this order. (Joining an existing project instead? Skip to
+> [Setup / installation](#setup-installation).)
+
+Three steps: commit the scaffold, push it and apply the repository settings, then start working on a branch. You need
+[uv](https://docs.astral.sh/uv/) and git, and on GitHub also the [GitHub CLI](https://cli.github.com/) (`gh`), logged in
+with `gh auth login` as an admin of the repository.
+
+### 1. Make the first commit
+
+```bash
+cd path/to/my-project
+uv sync                      # create the virtualenv + install dependencies
+git init && git add -A       # start tracking the generated files
+uv run poe lint              # auto-format the freshly rendered files (re-run + re-add if it reports changes)
+git add -A
+git commit -m "chore: initial project scaffold"   # chore: releases nothing yet, so step 2 has no deadline
+uv run pre-commit install    # enable the git hooks for subsequent commits (incl. commit-msg validation)
+```
+
+`uv run poe lint` runs the auto-fixing hooks (mdformat, `end-of-file-fixer`, `ruff-format`) over the freshly rendered
+files before you commit. It reports `Failed - files were modified` on that first pass, which is expected: `git add -A`
+and continue. Install the hooks *after* the initial commit: once installed, `no-commit-to-branch` blocks committing on
+`main`.
+
+The first commit is a `chore:` so that its push releases nothing. The release needs the repository settings from step 2
+to be in place, and this way there's no hurry to apply them.
+
+### 2. Push, then apply the repository settings
+
+#### On GitHub
+
+```bash
+gh repo create my-org/my-project --public --source . --push   # or create it on github.com, then git push -u origin main
+uv run poe setup-github      # apply .github/repo-settings.toml: lists the changes, asks, applies them
+gh workflow run ci.yml --ref main -f redeploy_docs=true        # publish the docs site for the first time
+```
+
+The push comes first: `setup-github` needs the repository to exist, and once its ruleset is active, `main` only takes
+changes through pull requests. The push's pipeline goes green and releases nothing.
+
+`setup-github` applies the shipped `.github/repo-settings.toml` with
+[configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset protecting `main` with the CI checks it
+requires, a deploy key so the release push gets past that ruleset, Pages for the docs site, and the security and Actions
+settings. More on the tool, and how to do the same by hand, under [The quick way](#the-quick-way-poe-setup-github).
+
+The last command publishes the docs before your first release, which also makes the README's test and coverage badges
+work. In the browser, it's **Actions → CI/CD → Run workflow**, with *Rebuild and redeploy the docs site* ticked.
+
+#### On GitLab
+
+```bash
+git remote add origin https://gitlab.example.com/my-group/my-project.git
+git push -u origin main
+```
+
+The push's pipeline goes green and releases nothing. Before your first release, create a `CI_REPO_ACCESS` project access
+token and add it as a CI/CD variable: the pipeline pushes the release with it (steps in
+[If On GitLab...](#if-on-gitlab)).
+
+> **On GitLab, the docs site appears with your first release.** GitLab's pipeline publishes the docs only when it
+> releases, and has no manual "redeploy the docs" run. Until your first `feat:` or `fix:` merge request is merged, the
+> docs site doesn't exist, so its link in the README (and the coverage badge's link) goes nowhere.
+
+With `ci_platform: both`, follow the GitHub steps; the GitLab mirror also needs its `CI_REPO_ACCESS` token. The full
+per-platform settings and the *why* behind each are under [Repository settings](#repository-settings).
+
+### 3. Work on a branch
+
+```bash
+git checkout -b feat/first-feature   # main is protected: by no-commit-to-branch locally, by the ruleset on GitHub
+```
+
+Open a pull request as usual. The first merged `feat:` or `fix:` commit releases `v0.1.0`.
+
 ## Toolset summary
 
 This is an executive summary of the collection of tools / concepts used in this repository:
@@ -83,12 +159,8 @@ uv run pre-commit install
 This installs both the `pre-commit` hooks (see the full list in the pre-commit config) and the `commit-msg` hook that
 validates your commit messages (see below).
 
-> **First commit tip.** Run `uv run poe lint` once *before* your initial commit. Auto-fixing hooks (mdformat,
-> `end-of-file-fixer`, `trailing-whitespace`, `ruff-format`) normalise the freshly rendered files on their first run and
-> report `Failed - files were modified` — that is expected, not an error; just `git add -A` and continue. `poe lint`
-> skips the `no-commit-to-branch` guard, so it works even before you branch off `main`. Install the hooks *after* that
-> first commit: with them installed, `no-commit-to-branch` would block committing on `main`. From then on, do your work
-> on a branch (`git checkout -b feat/initial-setup`) and open a PR — that guard exists to enforce exactly that flow.
+> **New project?** Install the hooks only *after* the first commit, as described under
+> [Starting a new project](#starting-a-new-project): once installed, `no-commit-to-branch` blocks committing on `main`.
 
 ### 5. Publishing (optional)
 
@@ -152,8 +224,11 @@ You can preview the next changelog locally with `uv run poe changelog`.
 
 ## Repository settings
 
-> These are the one-time steps to get **your generated project** to a green first pipeline — do them right after the
-> first push. On GitHub, `uv run poe setup-github` does most of them for you.
+> These are the one-time settings that get **your generated project** to a green first pipeline and a protected `main`.
+> On GitHub, `uv run poe setup-github` applies most of them for you; when to run it is under
+> [Starting a new project](#starting-a-new-project).
+
+### Why the settings matter
 
 A few settings live in the hosting platform's UI. Most importantly, **protect the default branch**: the
 `no-commit-to-branch` pre-commit hook only blocks direct commits *locally* (in each contributor's clone), so pair it
@@ -193,21 +268,22 @@ to `main` directly, not even you.
 #### The quick way: `poe setup-github`
 
 `.github/repo-settings.toml` lists this project's settings, and
-[configure-gh-repo](https://github.com/aidotse/configure-gh-repo) applies them. The file lists only what differs from
-the tool's defaults, which are the settings described below. You need the [GitHub CLI](https://cli.github.com/) (`gh`),
-logged in as a repository admin.
+[configure-gh-repo](https://github.com/aidotse/configure-gh-repo) applies them. You need the
+[GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login` as an admin of the repository. The tool
+itself runs through `uvx`, which comes with uv, so there's nothing else to install.
 
 ```bash
-git push -u origin main          # the first push, before the ruleset exists
 uv run poe setup-github          # lists the changes, asks, applies them, then checks them all
-uv run poe check-github          # any time later: compare, change nothing; exits 1 on a difference
+uv run poe check-github          # compare, change nothing; exits 1 on a difference
 ```
 
-Run `setup-github` right after the first push. That push starts a pipeline that releases `v0.1.0` a few minutes later,
-and its push needs the deploy key and Pages to be in place by then. If you're later than that and the `bump` or
-`deploy-docs` job fails, open the run under **Actions** and choose **Re-run failed jobs**.
+When to run `setup-github` for a new project is under [Starting a new project](#starting-a-new-project). `check-github`
+reads the repository's current settings and compares them with the file. It only looks at what the tool manages, and
+lists any other rulesets it finds without comparing them.
 
-Both tasks run the tool's latest version from its repository, so there's nothing to install or update. Good to know:
+The file lists every setting, including the ones that match the tool's defaults. The tool runs its latest version, and a
+later version could change a default; a setting listed in the file stays as the file says. So keep every key: if one is
+missing, `check-github` and `setup-github` name it. Good to know:
 
 - *CodeQL* stays as it is unless you add `codeql = true` under `[security]`.
 - *Collaborators only* for pull requests and issues has no API, so with `pull_requests = "collaborators"` under

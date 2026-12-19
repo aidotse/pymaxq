@@ -38,45 +38,16 @@ as a mirror.
 
 ## Set it up
 
-```bash
-cd path/to/my-project
-uv sync                      # create the virtualenv + install dependencies
-git init && git add -A       # start tracking the generated files
-uv run poe lint              # auto-format the freshly rendered files (re-run + re-add if it reports changes)
-git add -A
-git commit -m "feat: initial project scaffold"   # feat -> your first release (v0.1.0), which deploys docs on push
-uv run pre-commit install    # enable the git hooks for subsequent commits (incl. commit-msg validation)
-git checkout -b feat/initial-setup               # branch off: main is protected by no-commit-to-branch
-```
+After generating, a few one-time steps remain: commit the scaffold, push it, apply the repository settings (on GitHub,
+`uv run poe setup-github` does that from the shipped `.github/repo-settings.toml`), and publish the docs. Copier prints
+a short version when it finishes. The full steps live in **one place**, the generated project's own guide, rather than
+being duplicated here:
 
-> **Why this order.** `uv run poe lint` runs the auto-fixing hooks (mdformat, `end-of-file-fixer`, `ruff-format`) over
-> the freshly rendered files before you commit — it reports `Failed - files were modified` on that first pass, which is
-> expected, so just `git add -A` and continue (it also skips `no-commit-to-branch`, so it works while still on `main`).
-> Install the hooks *after* the initial commit: once installed, `no-commit-to-branch` would block committing on `main`.
-> A `feat:` first commit cuts your first release (`v0.1.0`) on push, so the docs site and release publish immediately —
-> a `chore:`/`docs:` message would produce no release, leaving the docs site and badges empty until your first feature.
-
-> **Right after your first push — one-time setup.** On **GitHub**, run `uv run poe setup-github` (it needs the
-> [GitHub CLI](https://cli.github.com/), logged in as a repository admin). It applies the shipped
-> `.github/repo-settings.toml` with [configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset
-> protecting `main` with the CI checks it requires, a deploy key in a `release` environment so the release push gets
-> past that ruleset, Pages for the docs site, and the security and Actions settings. Run it before the first pipeline
-> reaches its release step, a few minutes after the push. On **GitLab**, a `CI_REPO_ACCESS` token is required before the
-> first push: the pipeline authenticates the release push with it, and the default branch is protected out of the box.
-> The full per-platform steps and the *why* are in the
-> [Generated Project Guide → Repository settings](user-guide.md#repository-settings).
+- [Starting a new project](user-guide.md#starting-a-new-project): the steps, in order.
+- [Repository settings](user-guide.md#repository-settings): what each setting does and why, and how to set it by hand.
 
 From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — `uv run poe lint`, `uv run poe test`,
-`uv run poe test-all`, `uv run poe docs`, and so on. The generated project ships its own starter documentation.
-
-## Repository settings
-
-After the first push, a handful of one-time settings get you to a green first pipeline and keep `main` protected: merge
-and Actions settings, a ruleset on the default branch with the CI checks it requires, a release-push credential,
-security features, GitHub Pages, and (optionally) package/Docker publishing. On GitHub, `uv run poe setup-github`
-applies all but the publishing from the shipped `.github/repo-settings.toml`; on GitLab they're done by hand. Because
-the generated project ships these instructions itself, they live in **one place** — the
-[Generated Project Guide → Repository settings](user-guide.md#repository-settings) — rather than being duplicated here.
+`uv run poe test-all`, `uv run poe docs`, and so on.
 
 ## Stay up to date
 

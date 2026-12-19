@@ -19,21 +19,11 @@ rocket launch.
 ```bash
 uv tool install copier
 copier copy --trust https://github.com/aidotse/pymaxq my-project   # --trust: post-gen tasks run shell commands
-cd my-project
-uv sync
-git init && git add -A
-uv run poe lint                                  # auto-format the freshly rendered files (re-add if it changes any)
-git add -A && git commit -m "feat: initial project scaffold"   # feat -> your first release (v0.1.0)
-uv run pre-commit install                        # enable hooks *after* the first commit
-git checkout -b feat/initial-setup               # main is protected; do further work on branches
 ```
 
-> **Right after your first push (one-time):** on **GitHub**, run `uv run poe setup-github`. It applies the shipped
-> `.github/repo-settings.toml` with [configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset
-> protecting `main`, a deploy key for the release push, Pages for the docs, and the security settings. On **GitLab**,
-> add a `CI_REPO_ACCESS` token before the first push: the pipeline authenticates the release push with it, and the
-> default branch is protected out of the box. Full per-platform steps:
-> [Generated Project Guide → Repository settings](https://aidotse.github.io/pymaxq/user-guide/#repository-settings).
+Copier then prints the next steps: commit the scaffold, push it, apply the repository settings (on GitHub,
+`uv run poe setup-github`) and publish the docs. They're explained in full in the
+[Generated Project Guide → Starting a new project](https://aidotse.github.io/pymaxq/user-guide/#starting-a-new-project).
 
 Copier prompts for the project name, package name, description, author, namespace, and`ci_platform` (`github` default /
 `gitlab` / `both`), then renders accordingly. See [Getting Started](https://aidotse.github.io/pymaxq/getting-started/)
