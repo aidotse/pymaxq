@@ -89,6 +89,8 @@ validates your commit messages (see below).
 > skips the `no-commit-to-branch` guard, so it works even before you branch off `main`. Install the hooks *after* that
 > first commit: with them installed, `no-commit-to-branch` would block committing on `main`. From then on, do your work
 > on a branch (`git checkout -b feat/initial-setup`) and open a PR — that guard exists to enforce exactly that flow.
+> Make that first commit a `chore:`; the full order of the first-time steps is under
+> [First-time setup, in order](#first-time-setup-in-order).
 
 ### 5. Publishing (optional)
 
@@ -152,8 +154,28 @@ You can preview the next changelog locally with `uv run poe changelog`.
 
 ## Repository settings
 
-> These are the one-time steps to get **your generated project** to a green first pipeline — do them right after the
-> first push. On GitHub, `uv run poe setup-github` does most of them for you.
+> These are the one-time steps to get **your generated project** to a green first pipeline and a protected `main`. On
+> GitHub, `uv run poe setup-github` does most of them for you.
+
+### First-time setup, in order
+
+1. **Commit the scaffold as a `chore:`**, e.g. `git commit -m "chore: initial project scaffold"`. A `chore:` releases
+    nothing, so the first pipeline doesn't need the settings from step 3 yet.
+1. **Create the repository and push `main`.** The pipeline goes green and releases nothing.
+1. **Apply the repository settings.**
+    - *GitHub*: run `uv run poe setup-github` (see [The quick way](#the-quick-way-poe-setup-github)). It needs the
+        [GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login` as an admin of the repository.
+    - *GitLab*: add the `CI_REPO_ACCESS` token and the settings under [If On GitLab...](#if-on-gitlab), by hand.
+1. **Publish the docs site for the first time** (GitHub): `gh workflow run ci.yml --ref main -f redeploy_docs=true`, or
+    **Actions → CI/CD → Run workflow** with *Rebuild and redeploy the docs site* ticked. This also makes the README's
+    test and coverage badges work.
+1. **Work on branches.** The first merged `feat:` or `fix:` commit releases `v0.1.0`.
+
+> **On GitLab, the docs site appears with your first release.** GitLab's pipeline publishes the docs only when it
+> releases, and there's no manual "redeploy the docs" run, so step 4 doesn't exist there. Until your first `feat:` or
+> `fix:` merge request is merged, the docs site doesn't exist and its links in the README go nowhere.
+
+### Why the settings matter
 
 A few settings live in the hosting platform's UI. Most importantly, **protect the default branch**: the
 `no-commit-to-branch` pre-commit hook only blocks direct commits *locally* (in each contributor's clone), so pair it
@@ -193,21 +215,28 @@ to `main` directly, not even you.
 #### The quick way: `poe setup-github`
 
 `.github/repo-settings.toml` lists this project's settings, and
-[configure-gh-repo](https://github.com/aidotse/configure-gh-repo) applies them. The file lists only what differs from
-the tool's defaults, which are the settings described below. You need the [GitHub CLI](https://cli.github.com/) (`gh`),
-logged in as a repository admin.
+[configure-gh-repo](https://github.com/aidotse/configure-gh-repo) applies them. You need the
+[GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login` as an admin of the repository. The tool
+itself runs through `uvx`, which comes with uv, so there's nothing else to install.
 
 ```bash
 git push -u origin main          # the first push, before the ruleset exists
 uv run poe setup-github          # lists the changes, asks, applies them, then checks them all
+gh workflow run ci.yml --ref main -f redeploy_docs=true   # publish the docs site for the first time
 uv run poe check-github          # any time later: compare, change nothing; exits 1 on a difference
 ```
 
-Run `setup-github` right after the first push. That push starts a pipeline that releases `v0.1.0` a few minutes later,
-and its push needs the deploy key and Pages to be in place by then. If you're later than that and the `bump` or
-`deploy-docs` job fails, open the run under **Actions** and choose **Re-run failed jobs**.
+`check-github` reads the repository's current settings and compares them with the file. It only looks at what the tool
+manages, and lists any other rulesets it finds without comparing them.
 
-Both tasks run the tool's latest version from its repository, so there's nothing to install or update. Good to know:
+The push comes first: the tool needs the repository to exist, and once the ruleset is active, `main` only takes changes
+through pull requests. With a `chore:` first commit, that push releases nothing, so there's no hurry to run
+`setup-github`. If your first commit was a `feat:` and its `bump` or `deploy-docs` job failed because the settings
+weren't there yet, run `setup-github`, then open the run under **Actions** and choose **Re-run failed jobs**.
+
+The file lists every setting, including the ones that match the tool's defaults. The tool runs its latest version, and a
+later version could change a default; a setting listed in the file stays as the file says. So keep every key: if one is
+missing, `check-github` and `setup-github` name it. Good to know:
 
 - *CodeQL* stays as it is unless you add `codeql = true` under `[security]`.
 - *Collaborators only* for pull requests and issues has no API, so with `pull_requests = "collaborators"` under

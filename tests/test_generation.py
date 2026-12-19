@@ -319,6 +319,18 @@ def test_required_checks_name_real_jobs(tmp_path: Path) -> None:
     _assert_checks_exist(settings["ruleset"]["required_checks"], ci, reusable)
 
 
+def test_root_and_template_settings_agree() -> None:
+    """PyMaxQ dogfoods the shipped settings: the two files differ only in the required checks, where the root adds its
+    own jobs. (Whether a file lists every key, `configure-gh-repo check` reports: run `poe check-github`.)"""
+    root = tomllib.loads((REPO_ROOT / ".github" / "repo-settings.toml").read_text())
+    shipped = tomllib.loads((REPO_ROOT / "template" / ".github" / "repo-settings.toml").read_text())
+    assert set(shipped["ruleset"]["required_checks"]) < set(root["ruleset"]["required_checks"])
+    for settings in (root, shipped):
+        del settings["ruleset"]["required_checks"]
+    assert root == shipped
+    assert set(shipped) == {"merge", "features", "actions", "security", "ruleset", "release", "pages", "contributions"}
+
+
 def test_root_required_checks_name_real_jobs() -> None:
     """PyMaxQ's own `required_checks` match the jobs of its own workflows."""
     workflows = REPO_ROOT / ".github" / "workflows"
