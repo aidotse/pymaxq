@@ -38,89 +38,16 @@ as a mirror.
 
 ## Set it up
 
-The first-time setup takes three steps: commit the scaffold, push it and apply the repository settings, then start
-working on a branch. You need [uv](https://docs.astral.sh/uv/) and git, and on GitHub also the
-[GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login` as an admin of the repository.
+After generating, a few one-time steps remain: commit the scaffold, push it, apply the repository settings (on GitHub,
+`uv run poe setup-github` does that from the shipped `.github/repo-settings.toml`), and publish the docs. Copier prints
+a short version when it finishes. The full steps live in **one place**, the generated project's own guide, rather than
+being duplicated here:
 
-### 1. Make the first commit
-
-```bash
-cd path/to/my-project
-uv sync                      # create the virtualenv + install dependencies
-git init && git add -A       # start tracking the generated files
-uv run poe lint              # auto-format the freshly rendered files (re-run + re-add if it reports changes)
-git add -A
-git commit -m "chore: initial project scaffold"   # chore: releases nothing yet, so step 2 has no deadline
-uv run pre-commit install    # enable the git hooks for subsequent commits (incl. commit-msg validation)
-```
-
-`uv run poe lint` runs the auto-fixing hooks (mdformat, `end-of-file-fixer`, `ruff-format`) over the freshly rendered
-files before you commit. It reports `Failed - files were modified` on that first pass, which is expected: `git add -A`
-and continue. Install the hooks *after* the initial commit: once installed, `no-commit-to-branch` blocks committing on
-`main`.
-
-The first commit is a `chore:` so that its push releases nothing. The release needs the repository settings from step 2
-to be in place, and this way there's no hurry to apply them.
-
-### 2. Push, then apply the repository settings
-
-#### On GitHub
-
-```bash
-gh repo create my-org/my-project --public --source . --push   # or create it on github.com, then git push -u origin main
-uv run poe setup-github      # apply .github/repo-settings.toml: lists the changes, asks, applies them
-gh workflow run ci.yml --ref main -f redeploy_docs=true        # publish the docs site for the first time
-```
-
-The push comes first: `setup-github` needs the repository to exist, and once its ruleset is active, `main` only takes
-changes through pull requests. The push's pipeline goes green and releases nothing.
-
-`setup-github` applies the shipped `.github/repo-settings.toml` with
-[configure-gh-repo](https://github.com/aidotse/configure-gh-repo): a ruleset protecting `main` with the CI checks it
-requires, a deploy key so the release push gets past that ruleset, Pages for the docs site, and the security and Actions
-settings. `uv run poe check-github` compares the repository with the file at any time, changing nothing.
-
-The last command publishes the docs before your first release, which also makes the README's test and coverage badges
-work. In the browser, it's **Actions → CI/CD → Run workflow**, with *Rebuild and redeploy the docs site* ticked.
-
-#### On GitLab
-
-```bash
-git remote add origin https://gitlab.example.com/my-group/my-project.git
-git push -u origin main
-```
-
-The push's pipeline goes green and releases nothing. Before your first release, create a `CI_REPO_ACCESS` project access
-token and add it as a CI/CD variable: the pipeline pushes the release with it (steps in
-[Repository settings → If On GitLab...](user-guide.md#if-on-gitlab)).
-
-> **On GitLab, the docs site appears with your first release.** GitLab's pipeline publishes the docs only when it
-> releases, and has no manual "redeploy the docs" run. Until your first `feat:` or `fix:` merge request is merged, the
-> docs site doesn't exist, so its link in the README (and the coverage badge's link) goes nowhere.
-
-With `ci_platform: both`, follow the GitHub steps; the GitLab mirror also needs its `CI_REPO_ACCESS` token. The full
-per-platform settings and the *why* behind each are in the
-[Generated Project Guide → Repository settings](user-guide.md#repository-settings).
-
-### 3. Work on a branch
-
-```bash
-git checkout -b feat/first-feature   # main is protected: by no-commit-to-branch locally, by the ruleset on GitHub
-```
-
-Open a pull request as usual. The first merged `feat:` or `fix:` commit releases `v0.1.0`.
+- [Starting a new project](user-guide.md#starting-a-new-project): the steps, in order.
+- [Repository settings](user-guide.md#repository-settings): what each setting does and why, and how to set it by hand.
 
 From there, everything is a [poe](https://github.com/nat-n/poethepoet) task — `uv run poe lint`, `uv run poe test`,
-`uv run poe test-all`, `uv run poe docs`, and so on. The generated project ships its own starter documentation.
-
-## Repository settings
-
-After the first push, a handful of one-time settings get you to a green first pipeline and keep `main` protected: merge
-and Actions settings, a ruleset on the default branch with the CI checks it requires, a release-push credential,
-security features, GitHub Pages, and (optionally) package/Docker publishing. On GitHub, `uv run poe setup-github`
-applies all but the publishing from the shipped `.github/repo-settings.toml`; on GitLab they're done by hand. Because
-the generated project ships these instructions itself, they live in **one place** — the
-[Generated Project Guide → Repository settings](user-guide.md#repository-settings) — rather than being duplicated here.
+`uv run poe test-all`, `uv run poe docs`, and so on.
 
 ## Stay up to date
 

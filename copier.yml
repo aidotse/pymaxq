@@ -47,7 +47,7 @@ _tasks:
 
 _message_after_copy: |
   Your project "{{ project_name }}" has been created. Next steps, in order
-  (details: docs/user-guide.md, "First-time setup, in order"):
+  (details: docs/user-guide.md, "Starting a new project"):
 
   1. Commit the scaffold:
     cd {{ _copier_conf.dst_path }}

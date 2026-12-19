@@ -19,31 +19,11 @@ rocket launch.
 ```bash
 uv tool install copier
 copier copy --trust https://github.com/aidotse/pymaxq my-project   # --trust: post-gen tasks run shell commands
-cd my-project
-
-# 1. Commit the scaffold
-uv sync
-git init && git add -A
-uv run poe lint                                  # auto-format the freshly rendered files (re-add if it changes any)
-git add -A && git commit -m "chore: initial project scaffold"   # chore: releases nothing yet
-uv run pre-commit install                        # enable hooks *after* the first commit
-
-# 2. Push, then apply the repository settings (GitHub; needs the GitHub CLI, logged in as a repo admin)
-gh repo create my-org/my-project --public --source . --push
-uv run poe setup-github                          # ruleset, release deploy key, Pages, security settings
-gh workflow run ci.yml --ref main -f redeploy_docs=true   # publish the docs site for the first time
-
-# 3. Work on branches: the first merged feat: or fix: releases v0.1.0
-git checkout -b feat/first-feature
 ```
 
-> **The order matters.** The repository has to exist before `setup-github` can configure it, and once its ruleset is
-> active, `main` only takes pull requests. A `chore:` first commit releases nothing, so there's no hurry between the
-> push and `setup-github`. `setup-github` applies the shipped `.github/repo-settings.toml` with
-> [configure-gh-repo](https://github.com/aidotse/configure-gh-repo). On **GitLab**, step 2 is a push plus a
-> `CI_REPO_ACCESS` token before your first release, and the docs site appears with that first release: GitLab has no
-> manual docs redeploy. Full per-platform steps:
-> [Getting Started → Set it up](https://aidotse.github.io/pymaxq/getting-started/#set-it-up).
+Copier then prints the next steps: commit the scaffold, push it, apply the repository settings (on GitHub,
+`uv run poe setup-github`) and publish the docs. They're explained in full in the
+[Generated Project Guide → Starting a new project](https://aidotse.github.io/pymaxq/user-guide/#starting-a-new-project).
 
 Copier prompts for the project name, package name, description, author, namespace, and`ci_platform` (`github` default /
 `gitlab` / `both`), then renders accordingly. See [Getting Started](https://aidotse.github.io/pymaxq/getting-started/)
